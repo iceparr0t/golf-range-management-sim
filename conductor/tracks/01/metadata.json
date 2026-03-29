@@ -1,0 +1,6 @@
+{
+  "id": "01",
+  "name": "Scaffolding & Core Loop",
+  "status": "Planned",
+  "description": "Setup the project and implement the basic gameplay loop (time, buckets, money)."
+}
