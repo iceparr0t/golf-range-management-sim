@@ -1,0 +1,24 @@
+# Track 02 Implementation Plan: Zoning & Basic Construction
+
+## Phase 1: Zone Data & Input
+- [ ] Task: Define Zone & BuildingSite Components
+    - [ ] Update `src/components/core.py` with `ZoneType`, `Zone`, and `BuildingSite` components.
+- [ ] Task: Basic Cursor Input
+    - [ ] Implement a `Cursor` entity and a simple input handler in `main.py` to move it.
+- [ ] Task: Rectangular Selection Logic
+    - [ ] Implement the ability to set a "start" and "end" point for a rectangle and visualize it.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Zone Data & Input' (Protocol in workflow.md)
+
+## Phase 2: Construction Logic
+- [ ] Task: Implement Construction System
+    - [ ] Create `src/systems/construction.py` to increment progress on `BuildingSite` entities.
+- [ ] Task: Task Spawner for Zones
+    - [ ] Create a system that converts a finished "Selection" into a `BuildingSite` entity with a `Task` attached.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Construction Logic' (Protocol in workflow.md)
+
+## Phase 3: Visual Feedback & Integration
+- [ ] Task: Update Rendering for Sites
+    - [ ] Update `RenderingSystem` to show building progress (e.g., different characters or colors based on %).
+- [ ] Task: Full Loop Verification
+    - [ ] Verify: Player designates area -> Site appears -> Worker moves to site -> Site completes -> Zone is established.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Visual Feedback & Integration' (Protocol in workflow.md)
