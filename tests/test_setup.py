@@ -1,8 +1,12 @@
+"""Tests for the general project setup and environment."""
+
 import os
 import unittest
 import importlib.util
 
 class TestProjectSetup(unittest.TestCase):
+    """Test suite for verifying the development environment."""
+
     def test_directory_structure(self):
         """Verify that the required directory structure exists."""
         required_dirs = [
