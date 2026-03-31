@@ -1,7 +1,8 @@
 import tcod
 import tcod.ecs
-from src.components.core import Position, Renderable, Worker, WorkerState
+from src.components.core import Position, Renderable, Worker, WorkerState, Task
 from src.systems.rendering import RenderingSystem
+from src.systems.movement import MovementSystem
 
 def init_world() -> tcod.ecs.World:
     """Initialize the ECS world and populate it with starting entities."""
@@ -9,9 +10,10 @@ def init_world() -> tcod.ecs.World:
     
     # Create a starting worker
     worker = world.new_entity()
-    worker.components[Position] = Position(x=40, y=25)
+    worker.components[Position] = Position(x=10, y=10)
     worker.components[Renderable] = Renderable(char="W", color=(0, 255, 255))
-    worker.components[Worker] = Worker(state=WorkerState.IDLE)
+    worker.components[Worker] = Worker(state=WorkerState.MOVING)
+    worker.components[Task] = Task(target_x=70, target_y=40)
     
     return world
 
@@ -27,6 +29,7 @@ def main() -> None:
     
     world = init_world()
     rendering_system = RenderingSystem()
+    movement_system = MovementSystem()
     
     with tcod.context.new(
         columns=80,
@@ -41,11 +44,12 @@ def main() -> None:
             root_console.clear()
             
             # Update systems
+            movement_system.update(world)
             rendering_system.update(world, root_console)
             
             context.present(root_console)
             
-            for event in tcod.event.wait():
+            for event in tcod.event.wait(0.1): # Wait with timeout to allow auto-ticks
                 if isinstance(event, tcod.event.Quit):
                     raise SystemExit()
                 elif isinstance(event, tcod.event.KeyDown):
