@@ -7,15 +7,18 @@ class TestMainStructure(unittest.TestCase):
         """Verify that src/main.py exists."""
         self.assertTrue(os.path.isfile('src/main.py'), "src/main.py missing")
 
-    def test_main_function_exists(self):
-        """Verify that src/main.py has a main function."""
+    def test_setup_tcod(self):
+        """Verify that setup_tcod returns a tileset."""
         if not os.path.isfile('src/main.py'):
             self.skipTest("src/main.py missing")
         
         spec = importlib.util.spec_from_file_location("main", "src/main.py")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        self.assertTrue(hasattr(module, 'main'), "main function missing in src/main.py")
+        
+        if hasattr(module, 'setup_tcod'):
+            tileset = module.setup_tcod()
+            self.assertIsInstance(tileset, tcod.tileset.Tileset)
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,10 +1,32 @@
 import tcod
+import tcod.ecs
+from src.components.core import Position, Renderable, Worker, WorkerState
+from src.systems.rendering import RenderingSystem
+
+def init_world() -> tcod.ecs.World:
+    """Initialize the ECS world and populate it with starting entities."""
+    world = tcod.ecs.World()
+    
+    # Create a starting worker
+    worker = world.new_entity()
+    worker.components[Position] = Position(x=40, y=25)
+    worker.components[Renderable] = Renderable(char="W", color=(0, 255, 255))
+    worker.components[Worker] = Worker(state=WorkerState.IDLE)
+    
+    return world
+
+def setup_tcod() -> tcod.tileset.Tileset:
+    """Load the tileset for TCOD."""
+    return tcod.tileset.load_tilesheet(
+        "data/dejavu10x10_gs_tc.png", 32, 8, tcod.tileset.CHARMAP_TCOD
+    )
 
 def main() -> None:
     # Setup the TCOD window
-    tileset = tcod.tileset.load_tilesheet(
-        "data/dejavu10x10_gs_tc.png", 32, 8, tcod.tileset.CHARMAP_TCOD
-    )
+    tileset = setup_tcod()
+    
+    world = init_world()
+    rendering_system = RenderingSystem()
     
     with tcod.context.new(
         columns=80,
@@ -17,7 +39,10 @@ def main() -> None:
         
         while True:
             root_console.clear()
-            root_console.print(x=1, y=1, string="Golf Range Sim Initialized")
+            
+            # Update systems
+            rendering_system.update(world, root_console)
+            
             context.present(root_console)
             
             for event in tcod.event.wait():
