@@ -20,3 +20,8 @@ class Renderable:
 @dataclass
 class Worker:
     state: WorkerState = WorkerState.IDLE
+
+@dataclass(frozen=True)
+class Task:
+    target_x: int
+    target_y: int
