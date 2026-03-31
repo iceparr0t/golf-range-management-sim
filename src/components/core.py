@@ -10,6 +10,13 @@ class WorkerState(Enum):
     MOVING = auto()
     BUSY = auto()
 
+class ZoneType(Enum):
+    """Enum representing types of functional zones."""
+    HITTING_BAY = auto()
+    PRO_SHOP = auto()
+    DRIVING_RANGE = auto()
+    MAINTENANCE = auto()
+
 @dataclass(frozen=True)
 class Position:
     """Component for storing (x, y) coordinates of an entity."""
@@ -32,3 +39,19 @@ class Task:
     """Component for entities that have an active target to move towards."""
     target_x: int
     target_y: int
+
+@dataclass(frozen=True)
+class Zone:
+    """Component identifying an entity as part of a specific functional zone."""
+    zone_type: ZoneType
+
+@dataclass
+class BuildingSite:
+    """Component for entities currently under construction."""
+    progress: int
+    effort: int
+
+    @property
+    def is_complete(self) -> bool:
+        """Return True if progress has reached or exceeded effort."""
+        return self.progress >= self.effort
