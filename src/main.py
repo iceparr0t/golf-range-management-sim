@@ -7,6 +7,7 @@ import tcod.event
 from src.components import core
 from src.systems.rendering import RenderingSystem
 from src.systems.movement import MovementSystem
+from src.systems.construction import ConstructionSystem
 
 def init_world() -> tcod.ecs.World:
     """Initialize the ECS world and populate it with starting entities.
@@ -26,8 +27,7 @@ def init_world() -> tcod.ecs.World:
     worker.components[core.Renderable] = core.Renderable(
         char="W", color=(0, 255, 255)
     )
-    worker.components[core.Worker] = core.Worker(state=core.WorkerState.MOVING)
-    worker.components[core.Task] = core.Task(target_x=70, target_y=40)
+    worker.components[core.Worker] = core.Worker(state=core.WorkerState.IDLE)
     
     # Create the player cursor
     cursor = world.new_entity()
@@ -63,6 +63,35 @@ def handle_cursor_movement(
     
     return core.Position(x=current_pos.x + dx, y=current_pos.y + dy)
 
+def create_building_sites(
+    world: tcod.ecs.World, start: core.Position, end: core.Position, zone_type: core.ZoneType
+) -> None:
+    """Convert a rectangular area into individual building site entities.
+
+    Args:
+        world: The ECS world.
+        start: Start position of rectangle.
+        end: End position of rectangle.
+        zone_type: The type of zone to create.
+    """
+    coords = core.get_rectangle_coords(start, end)
+    
+    for x, y in coords:
+        site = world.new_entity()
+        site.components[core.Position] = core.Position(x=x, y=y)
+        site.components[core.Zone] = core.Zone(zone_type=zone_type)
+        site.components[core.BuildingSite] = core.BuildingSite(progress=0, effort=100)
+        site.components[core.Renderable] = core.Renderable(char=".", color=(100, 100, 100))
+
+    # Trigger simple task assignment for any idle workers
+    idle_workers = list(world.Q.all_of(components=[core.Worker]).none_of(components=[core.Task]))
+    unassigned_sites = list(world.Q.all_of(components=[core.BuildingSite]).none_of(tags=["assigned"]))
+    
+    for worker, site in zip(idle_workers, unassigned_sites):
+        site_pos = site.components[core.Position]
+        worker.components[core.Task] = core.Task(target_x=site_pos.x, target_y=site_pos.y)
+        site.tags.add("assigned")
+
 def handle_selection_input(
     world: tcod.ecs.World, cursor: tcod.ecs.Entity, event: tcod.event.KeyDown
 ) -> None:
@@ -84,7 +113,8 @@ def handle_selection_input(
         manager.components[core.SelectionStart] = core.SelectionStart(pos=cursor_pos)
     else:
         # Finish selection
-        # For now, just clear it. Track 02 Phase 2 will add the logic to spawn tasks.
+        start_pos = manager.components[core.SelectionStart].pos
+        create_building_sites(world, start_pos, cursor_pos, core.ZoneType.HITTING_BAY)
         del manager.components[core.SelectionStart]
 
 def setup_tcod() -> tcod.tileset.Tileset:
@@ -105,6 +135,7 @@ def main() -> None:
     world = init_world()
     rendering_system = RenderingSystem()
     movement_system = MovementSystem()
+    construction_system = ConstructionSystem()
     
     # Identify key entities
     cursor = list(world.Q.all_of(tags=["cursor"]))[0]
@@ -124,6 +155,7 @@ def main() -> None:
             
             # Update systems
             movement_system.update(world)
+            construction_system.update(world)
             rendering_system.update(world, root_console)
             
             # Visualize selection rectangle if active
