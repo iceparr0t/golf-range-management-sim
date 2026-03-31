@@ -10,7 +10,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Zone Data & Input' (Protocol in workflow.md) (9fa0799)
 
 ## Phase 2: Construction Logic
-- [ ] Task: Implement Construction System
+- [x] Task: Implement Construction System (a4d6276)
     - [ ] Create `src/systems/construction.py` to increment progress on `BuildingSite` entities.
 - [ ] Task: Task Spawner for Zones
     - [ ] Create a system that converts a finished "Selection" into a `BuildingSite` entity with a `Task` attached.
