@@ -1,1 +1,5 @@
-# Project Tracks\n\nThis file tracks all major tracks for the project. Each track has its own detailed plan in its respective folder.\n\n---\n\n- [x] **Track: Core Scaffolding & Basic Worker Loop**\n  *Link: [./tracks/core_scaffolding_20260331/](./tracks/core_scaffolding_20260331/)*
+# Project Tracks
+
+This file tracks all major tracks for the project. Each track has its own detailed plan in its respective folder.
+
+---
