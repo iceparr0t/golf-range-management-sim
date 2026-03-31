@@ -1,7 +1,7 @@
 # Track 02 Implementation Plan: Zoning & Basic Construction
 
 ## Phase 1: Zone Data & Input
-- [ ] Task: Define Zone & BuildingSite Components
+- [x] Task: Define Zone & BuildingSite Components (4cc6613)
     - [ ] Update `src/components/core.py` with `ZoneType`, `Zone`, and `BuildingSite` components.
 - [ ] Task: Basic Cursor Input
     - [ ] Implement a `Cursor` entity and a simple input handler in `main.py` to move it.
