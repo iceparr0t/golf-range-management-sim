@@ -12,7 +12,7 @@
 ## Phase 2: Construction Logic
 - [x] Task: Implement Construction System (a4d6276)
     - [ ] Create `src/systems/construction.py` to increment progress on `BuildingSite` entities.
-- [ ] Task: Task Spawner for Zones
+- [x] Task: Task Spawner for Zones (3283173)
     - [ ] Create a system that converts a finished "Selection" into a `BuildingSite` entity with a `Task` attached.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Construction Logic' (Protocol in workflow.md)
 
