@@ -1,7 +1,9 @@
 """Main entry point for the Golf Range Management Sim."""
 
+from typing import Optional
 import tcod
 import tcod.ecs
+import tcod.event
 from src.components import core
 from src.systems.rendering import RenderingSystem
 from src.systems.movement import MovementSystem
@@ -23,7 +25,39 @@ def init_world() -> tcod.ecs.World:
     worker.components[core.Worker] = core.Worker(state=core.WorkerState.MOVING)
     worker.components[core.Task] = core.Task(target_x=70, target_y=40)
     
+    # Create the player cursor
+    cursor = world.new_entity()
+    cursor.components[core.Position] = core.Position(x=40, y=25)
+    cursor.components[core.Renderable] = core.Renderable(
+        char="X", color=(255, 255, 0)
+    )
+    cursor.tags.add("cursor")
+    
     return world
+
+def handle_cursor_movement(
+    current_pos: core.Position, event: tcod.event.KeyDown
+) -> core.Position:
+    """Calculate new cursor position based on input.
+
+    Args:
+        current_pos: The current position of the cursor.
+        event: The key down event.
+
+    Returns:
+        The new Position for the cursor.
+    """
+    dx, dy = 0, 0
+    if event.sym == tcod.event.KeySym.UP:
+        dy = -1
+    elif event.sym == tcod.event.KeySym.DOWN:
+        dy = 1
+    elif event.sym == tcod.event.KeySym.LEFT:
+        dx = -1
+    elif event.sym == tcod.event.KeySym.RIGHT:
+        dx = 1
+    
+    return core.Position(x=current_pos.x + dx, y=current_pos.y + dy)
 
 def setup_tcod() -> tcod.tileset.Tileset:
     """Load the tileset for TCOD.
@@ -43,6 +77,9 @@ def main() -> None:
     world = init_world()
     rendering_system = RenderingSystem()
     movement_system = MovementSystem()
+    
+    # Identify the cursor entity
+    cursor = list(world.Q.all_of(tags=["cursor"]))[0]
     
     with tcod.context.new(
         columns=80,
@@ -68,6 +105,10 @@ def main() -> None:
                 elif isinstance(event, tcod.event.KeyDown):
                     if event.sym == tcod.event.KeySym.ESCAPE:
                         raise SystemExit()
+                    # Handle cursor movement
+                    cursor.components[core.Position] = handle_cursor_movement(
+                        cursor.components[core.Position], event
+                    )
 
 if __name__ == "__main__":
     main()
