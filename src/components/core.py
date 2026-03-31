@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from enum import Enum, auto
-from typing import Tuple
+from typing import Tuple, List
 
 class WorkerState(Enum):
     """Enum representing the possible states of a worker agent."""
@@ -55,3 +55,32 @@ class BuildingSite:
     def is_complete(self) -> bool:
         """Return True if progress has reached or exceeded effort."""
         return self.progress >= self.effort
+
+@dataclass(frozen=True)
+class SelectionStart:
+    """Component tagging the start position of a rectangular selection."""
+    pos: Position
+
+@dataclass(frozen=True)
+class SelectionEnd:
+    """Component tagging the end position of a rectangular selection."""
+    pos: Position
+
+def get_rectangle_coords(start: Position, end: Position) -> List[Tuple[int, int]]:
+    """Generate all (x, y) coordinates within a rectangle.
+
+    Args:
+        start: One corner of the rectangle.
+        end: The opposite corner of the rectangle.
+
+    Returns:
+        A list of (x, y) tuples covering the rectangular area.
+    """
+    x1, x2 = min(start.x, end.x), max(start.x, end.x)
+    y1, y2 = min(start.y, end.y), max(start.y, end.y)
+    
+    return [
+        (x, y)
+        for x in range(x1, x2 + 1)
+        for y in range(y1, y2 + 1)
+    ]

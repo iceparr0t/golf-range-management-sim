@@ -1,6 +1,6 @@
 """Main entry point for the Golf Range Management Sim."""
 
-from typing import Optional
+from typing import Optional, List, Tuple
 import tcod
 import tcod.ecs
 import tcod.event
@@ -15,6 +15,10 @@ def init_world() -> tcod.ecs.World:
         The initialized TCOD ECS world.
     """
     world = tcod.ecs.World()
+    
+    # Create a global manager entity
+    manager = world.new_entity()
+    manager.tags.add("manager")
     
     # Create a starting worker
     worker = world.new_entity()
@@ -59,6 +63,30 @@ def handle_cursor_movement(
     
     return core.Position(x=current_pos.x + dx, y=current_pos.y + dy)
 
+def handle_selection_input(
+    world: tcod.ecs.World, cursor: tcod.ecs.Entity, event: tcod.event.KeyDown
+) -> None:
+    """Handle starting and finishing rectangular selections.
+
+    Args:
+        world: The ECS world.
+        cursor: The cursor entity.
+        event: The key down event.
+    """
+    if event.sym != tcod.event.KeySym.RETURN:
+        return
+
+    manager = list(world.Q.all_of(tags=["manager"]))[0]
+    cursor_pos = cursor.components[core.Position]
+
+    if core.SelectionStart not in manager.components:
+        # Start selection
+        manager.components[core.SelectionStart] = core.SelectionStart(pos=cursor_pos)
+    else:
+        # Finish selection
+        # For now, just clear it. Track 02 Phase 2 will add the logic to spawn tasks.
+        del manager.components[core.SelectionStart]
+
 def setup_tcod() -> tcod.tileset.Tileset:
     """Load the tileset for TCOD.
 
@@ -78,8 +106,9 @@ def main() -> None:
     rendering_system = RenderingSystem()
     movement_system = MovementSystem()
     
-    # Identify the cursor entity
+    # Identify key entities
     cursor = list(world.Q.all_of(tags=["cursor"]))[0]
+    manager = list(world.Q.all_of(tags=["manager"]))[0]
     
     with tcod.context.new(
         columns=80,
@@ -97,6 +126,14 @@ def main() -> None:
             movement_system.update(world)
             rendering_system.update(world, root_console)
             
+            # Visualize selection rectangle if active
+            if core.SelectionStart in manager.components:
+                start_pos = manager.components[core.SelectionStart].pos
+                end_pos = cursor.components[core.Position]
+                for x, y in core.get_rectangle_coords(start_pos, end_pos):
+                    if 0 <= x < root_console.width and 0 <= y < root_console.height:
+                        root_console.rgb["bg"][y, x] = (100, 100, 0)
+            
             context.present(root_console)
             
             for event in tcod.event.wait(0.1): # Wait with timeout to allow auto-ticks
@@ -109,6 +146,8 @@ def main() -> None:
                     cursor.components[core.Position] = handle_cursor_movement(
                         cursor.components[core.Position], event
                     )
+                    # Handle selection
+                    handle_selection_input(world, cursor, event)
 
 if __name__ == "__main__":
     main()
