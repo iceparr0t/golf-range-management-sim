@@ -1,2 +1,2 @@
 #!/bin/bash
-./venv/bin/python3 src/main.py
+PYTHONPATH=. ./venv/bin/python3 src/main.py

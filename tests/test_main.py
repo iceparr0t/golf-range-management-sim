@@ -1,6 +1,8 @@
 import unittest
 import os
 import importlib.util
+import tcod
+import tcod.tileset
 
 class TestMainStructure(unittest.TestCase):
     def test_main_exists(self):
