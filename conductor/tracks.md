@@ -1,5 +1,1 @@
-# Tracks Registry
-
-| ID | Name | Description | Status |
-|----|------|-------------|--------|
-| `01` | [Scaffolding & Core Loop](./tracks/01/index.md) | Setup the project and implement the basic gameplay loop (time, buckets, money). | `Planned` |
+# Project Tracks\n\nThis file tracks all major tracks for the project. Each track has its own detailed plan in its respective folder.\n\n---\n\n- [ ] **Track: Core Scaffolding & Basic Worker Loop**\n  *Link: [./tracks/core_scaffolding_20260331/](./tracks/core_scaffolding_20260331/)*

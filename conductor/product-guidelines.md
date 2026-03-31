@@ -1,11 +1,1 @@
-# Product Guidelines
-
-## General Principles
-- **Visual Feedback:** Every action (buying a bucket, hitting a ball) should have a visual or auditory response.
-- **Simple Aesthetics:** Use a clean, consistent color palette.
-- **Performance:** Ensure smooth animations and transitions, especially for the ball collection mechanic.
-- **Accessibility:** Ensure high contrast and readable text.
-
-## UX Standards
-- Minimal clicks to reach core management tasks.
-- Clear indicators for financial status and alerts (e.g., "Out of balls!").
+# Product Guidelines: Golf Range Management Sim\n\n## Tone and Style\n- **Thematic & Engaging (Golf Lexicon)**: Use specific golf terminology (e.g., "Fairway", "Tee", "Bunker", "Birdie") throughout the user interface and system descriptions to build immersion. \n- Avoid dry, overly technical descriptions when a thematic alternative exists (e.g., "Facility Maintenance" vs. "Greenkeeping").\n\n## Visual Branding\n- **Naturalistic (Classic Golf Theme)**: Prioritize a color palette centered on greens, earthy browns, and deep blues to evoke the feeling of a classic golf course.\n- **Functionalist (High-UX Sim Style)**: Ensure all UI elements are clear, high-contrast, and purposeful. The simulation's complexity should be balanced by a functional, easy-to-read interface that prioritizes data visibility.\n\n## User Experience (UX)\n- **Autonomy & Direct Action**: Empower players to directly intervene in their simulation. Every worker task and construction project should feel responsive to user input.\n- **Scalable Complexity**: The UI should remain clean for new players while providing advanced tabs, overlays, and hotkeys for power users to manage complex facility operations.\n\n## Accessibility\n- **Keyboard/Vim-style Hotkeys**: Prioritize full keyboard-driven navigation and control. Common actions (e.g., switching modes, selecting workers, zooming) should have dedicated, customizable hotkeys for efficient play.\n- **Clear Information Density**: Use distinct iconography and clear text to ensure information is accessible at a glance, even in high-density simulation views.
