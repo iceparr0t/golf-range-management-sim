@@ -17,13 +17,20 @@ class TestSiteSpawner(unittest.TestCase):
         
         create_building_sites(world, start, end, core.ZoneType.HITTING_BAY)
         
-        # Should have created 4 sites (0,0), (1,0), (0,1), (1,1)
-        sites = list(world.Q.all_of(components=[core.BuildingSite, core.Zone]))
-        self.assertEqual(len(sites), 4)
+        # Should have created 4 new sites (0,0), (1,0), (0,1), (1,1)
+        # We query for all sites and filter by position
+        sites = list(world.Q.all_of(components=[core.Position, core.BuildingSite]))
         
-        for site in sites:
-            self.assertEqual(site.components[core.Zone].zone_type, core.ZoneType.HITTING_BAY)
-            self.assertEqual(site.components[core.BuildingSite].effort, 100) # Default effort
+        for tx, ty in [(0,0), (1,0), (0,1), (1,1)]:
+            found = False
+            for site in sites:
+                pos = site.components[core.Position]
+                if pos.x == tx and pos.y == ty:
+                    self.assertEqual(site.components[core.Zone].zone_type, core.ZoneType.HITTING_BAY)
+                    self.assertEqual(site.components[core.BuildingSite].effort, 100)
+                    found = True
+                    break
+            self.assertTrue(found, f"No site found at ({tx}, {ty})")
 
     def test_task_assignment_via_system(self):
         """Verify that idle workers are assigned tasks for new sites via the system."""

@@ -176,8 +176,9 @@ def main() -> None:
             economy_system.update(world)
             rendering_system.update(world, root_console)
             
-            # Display tick counter
+            # Display tick counter and treasury
             root_console.print(x=0, y=0, string=f"Tick: {tick}")
+            root_console.print(x=0, y=1, string=f"Treasury: ${manager.components[core.Treasury].balance}")
             tick += 1
             
             # Visualize selection rectangle if active
