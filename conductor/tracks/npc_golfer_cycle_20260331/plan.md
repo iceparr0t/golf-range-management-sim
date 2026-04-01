@@ -8,7 +8,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Economy & Spawning' (Protocol in workflow.md) (0e86050)
 
 ## Phase 2: Pro-Shop & Payment
-- [ ] Task: Identify Service Points
+- [x] Task: Identify Service Points (2a2d2b0)
     - [ ] Update `init_world` or spawner to ensure `Pro-Shop` zones are findable by NPCs.
 - [ ] Task: Implement Payment Logic
     - [ ] Add logic to `GolferAISystem` to move to a Pro-Shop and increment the `Treasury`.
