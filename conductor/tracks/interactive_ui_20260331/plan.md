@@ -18,7 +18,7 @@
 ## Phase 3: Selection & Detail View
 - [x] Task: Cursor-Entity Interaction (c06c868)
     - [ ] Implement logic to detect which entity is at the cursor position.
-- [ ] Task: Implement Detail Panel
+- [x] Task: Implement Detail Panel (377b4d1)
     - [ ] Display specific data (e.g., Worker State, Building %) in the Sidebar when an entity is highlighted.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Selection & Detail View' (Protocol in workflow.md)
 kflow.md)
