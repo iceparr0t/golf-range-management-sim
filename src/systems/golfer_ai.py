@@ -104,10 +104,30 @@ class GolferAISystem:
         bays = list(world.Q.all_of(components=[core.Position, core.Zone]).none_of(tags=["occupied"]))
         hitting_bays = [b for b in bays if b.components[core.Zone].zone_type == core.ZoneType.HITTING_BAY]
         
-        if not hitting_bays:
+        # Filter by Usability (only MATURE grass or MAT)
+        usable_bays = []
+        for bay in hitting_bays:
+            if core.Turf in bay.components:
+                turf = bay.components[core.Turf]
+                if turf.turf_type == core.TurfType.GRASS and turf.state != core.TurfState.MATURE:
+                    continue
+            usable_bays.append(bay)
+
+        if not usable_bays:
             return
             
-        target = hitting_bays[0]
+        # Score bays: Higher health / Lower wear is better
+        def score_bay(bay: tcod.ecs.Entity) -> float:
+            if core.Turf not in bay.components:
+                return 100 # Default neutral
+            turf = bay.components[core.Turf]
+            if turf.turf_type == core.TurfType.GRASS:
+                return turf.health
+            else: # MAT
+                return 100 - turf.wear
+
+        usable_bays.sort(key=score_bay, reverse=True)
+        target = usable_bays[0]
         target_pos = target.components[core.Position]
         
         entity.components[core.Task] = core.Task(
