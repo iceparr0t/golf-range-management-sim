@@ -176,6 +176,7 @@ def main() -> None:
             movement_system.update(world)
             economy_system.update(world)
             session_system.update(world)
+            golfer_ai.cleanup_destroyed_entities(world)
             rendering_system.update(world, root_console)
             
             # Display tick counter and treasury

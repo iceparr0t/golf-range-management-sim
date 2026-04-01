@@ -53,14 +53,17 @@ class GolferAISystem:
         Args:
             world: The TCOD ECS world.
         """
-        for entity in world.Q.all_of(components=[core.Position, core.Golfer]):
+        for entity in list(world.Q.all_of(components=[core.Position, core.Golfer]).none_of(tags=["destroyed"])):
             golfer = entity.components[core.Golfer]
             
             if golfer.state == core.GolferState.ENTERING:
                 self._handle_entering(world, entity)
             elif golfer.state == core.GolferState.PAYING:
                 self._handle_paying(world, entity)
-            # HITTING and LEAVING will be handled in subsequent updates
+            elif golfer.state == core.GolferState.HITTING:
+                self._handle_hitting(world, entity)
+            elif golfer.state == core.GolferState.LEAVING:
+                self._handle_leaving(world, entity)
 
     def _handle_entering(self, world: tcod.ecs.World, entity: tcod.ecs.Entity) -> None:
         """Direct newly entered golfers to a payment area."""
@@ -85,14 +88,12 @@ class GolferAISystem:
         if core.Task in entity.components:
             return
 
-        # Find available Hitting Bays
         bays = list(world.Q.all_of(components=[core.Position, core.Zone]).none_of(tags=["occupied"]))
         hitting_bays = [b for b in bays if b.components[core.Zone].zone_type == core.ZoneType.HITTING_BAY]
         
         if not hitting_bays:
             return
             
-        # For now, just pick the first available bay
         target = hitting_bays[0]
         target_pos = target.components[core.Position]
         
@@ -104,6 +105,33 @@ class GolferAISystem:
         entity.components[core.Golfer].state = core.GolferState.HITTING
         target.tags.add("occupied")
 
+    def _handle_hitting(self, world: tcod.ecs.World, entity: tcod.ecs.Entity) -> None:
+        """Handle behavior while in hitting state (arrival check)."""
+        pos = entity.components[core.Position]
+        task = entity.components.get(core.Task)
+        
+        if task and pos.x == task.target_x and pos.y == task.target_y:
+            # We have arrived. We can clear the task so the session can start
+            # and the next state can assign a departure task later.
+            del entity.components[core.Task]
+
+    def _handle_leaving(self, world: tcod.ecs.World, entity: tcod.ecs.Entity) -> None:
+        """Direct golfers to the exit and mark them for destruction."""
+        pos = entity.components[core.Position]
+        
+        # If at exit (x=0), mark for destruction
+        if pos.x == 0:
+            entity.tags.add("destroyed")
+            return
+
+        # If not moving towards exit, assign task
+        if core.Task not in entity.components:
+            entity.components[core.Task] = core.Task(
+                target_x=0,
+                target_y=pos.y,
+                reach=0
+            )
+
 class EconomySystem:
     """System responsible for processing financial transactions."""
 
@@ -113,7 +141,6 @@ class EconomySystem:
         Args:
             world: The TCOD ECS world.
         """
-        # Get treasury (guaranteed to exist on manager)
         manager = list(world.Q.all_of(tags=["manager"]))[0]
         treasury = manager.components[core.Treasury]
         
@@ -122,7 +149,7 @@ class EconomySystem:
             pos = area.components[core.Position]
             payment_areas[(pos.x, pos.y)] = area
 
-        for entity in world.Q.all_of(components=[core.Position, core.Golfer]).none_of(tags=["paid"]):
+        for entity in world.Q.all_of(components=[core.Position, core.Golfer]).none_of(tags=["paid", "destroyed"]):
             pos = entity.components[core.Position]
             if (pos.x, pos.y) in payment_areas:
                 treasury.balance += 10
@@ -140,19 +167,20 @@ class SessionSystem:
         Args:
             world: The TCOD ECS world.
         """
-        for entity in world.Q.all_of(components=[core.Position, core.Golfer]):
+        for entity in world.Q.all_of(components=[core.Position, core.Golfer]).none_of(tags=["destroyed"]):
             golfer = entity.components[core.Golfer]
             
             if golfer.state == core.GolferState.HITTING:
-                # Initialize timer if it doesn't exist
+                # Only tick if they have ARRIVED (no active task)
+                if core.Task in entity.components:
+                    continue
+
                 if core.UsageTimer not in entity.components:
                     entity.components[core.UsageTimer] = core.UsageTimer(remaining=100)
                 
-                # Check if they are at their target bay before ticking? 
-                # For now, simple countdown.
                 timer = entity.components[core.UsageTimer]
                 if timer.remaining > 0:
-                    entity.components[core.UsageTimer] = core.UsageTimer(remaining=timer.remaining - 1)
+                    timer.remaining -= 1
                 else:
                     # Session complete
                     golfer.state = core.GolferState.LEAVING
@@ -161,9 +189,16 @@ class SessionSystem:
                     
                     # Release the bay
                     pos = entity.components[core.Position]
-                    # Find the bay at this position and un-occupy it
-                    # (This is a simplified lookup)
                     for bay in world.Q.all_of(components=[core.Position, core.Zone], tags=["occupied"]):
                         if bay.components[core.Position] == pos:
                             bay.tags.remove("occupied")
                             break
+
+def cleanup_destroyed_entities(world: tcod.ecs.World) -> None:
+    """Permanently remove entities marked with the 'destroyed' tag.
+
+    Args:
+        world: The TCOD ECS world.
+    """
+    for entity in list(world.Q.all_of(tags=["destroyed"])):
+        entity.clear()
