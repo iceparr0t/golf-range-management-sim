@@ -45,7 +45,12 @@ class ConstructionSystem:
                             # Update worker state
                             worker.components[core.Worker].state = core.WorkerState.BUSY
                         else:
-                            # Site is complete. Release the worker.
+                            # Site is complete.
+                            # If it's a Pro-Shop, tag it as a payment area
+                            if core.Zone in site.components and site.components[core.Zone].zone_type == core.ZoneType.PRO_SHOP:
+                                site.tags.add("payment_area")
+
+                            # Release the worker.
                             del worker.components[core.Task]
                             worker.components[core.Worker].state = core.WorkerState.IDLE
                         

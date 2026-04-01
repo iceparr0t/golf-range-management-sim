@@ -40,6 +40,19 @@ def init_world() -> tcod.ecs.World:
     )
     cursor.tags.add("cursor")
     
+    # Create a pre-built Pro-Shop for testing
+    pro_shop = world.new_entity()
+    pro_shop.components[core.Position] = core.Position(x=45, y=25)
+    pro_shop.components[core.Zone] = core.Zone(zone_type=core.ZoneType.PRO_SHOP)
+    pro_shop.components[core.BuildingSite] = core.BuildingSite(progress=100, effort=100)
+    pro_shop.tags.add("payment_area")
+    
+    # Create a pre-built Hitting Bay for testing
+    hitting_bay = world.new_entity()
+    hitting_bay.components[core.Position] = core.Position(x=50, y=25)
+    hitting_bay.components[core.Zone] = core.Zone(zone_type=core.ZoneType.HITTING_BAY)
+    hitting_bay.components[core.BuildingSite] = core.BuildingSite(progress=100, effort=100)
+    
     return world
 
 def handle_cursor_movement(
