@@ -104,3 +104,22 @@ class UIRenderingSystem:
             fg=(255, 255, 255),
             bg=(0, 0, 0),
         )
+
+        manager = list(world.Q.all_of(tags=["manager"]))[0]
+        
+        # Display Message Log
+        if core.MessageLog in manager.components:
+            log_comp = manager.components[core.MessageLog]
+            max_lines = constants.FOOTER_HEIGHT - 2
+            # Get the last max_lines messages
+            messages_to_draw = log_comp.messages[-max_lines:]
+            
+            y_offset = constants.VIEWPORT_HEIGHT + 1
+            for msg in messages_to_draw:
+                root_console.print(
+                    x=1,
+                    y=y_offset,
+                    string=msg,
+                    fg=(200, 200, 200)
+                )
+                y_offset += 1

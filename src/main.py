@@ -156,6 +156,7 @@ def main() -> None:
     golfer_ai_system = golfer_ai.GolferAISystem()
     economy_system = golfer_ai.EconomySystem()
     session_system = golfer_ai.SessionSystem()
+    logging_system = logging.LoggingSystem()
     
     # Identify key entities
     cursor = list(world.Q.all_of(tags=["cursor"]))[0]
@@ -222,6 +223,10 @@ def main() -> None:
                     )
                     # Handle selection
                     handle_selection_input(world, cursor, event)
+
+if __name__ == "__main__":
+    main()
+sor, event)
 
 if __name__ == "__main__":
     main()

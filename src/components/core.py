@@ -105,6 +105,12 @@ class Treasury:
     balance: int = 0
 
 
+@dataclass
+class MessageLog:
+    """Component for storing a sequence of UI event messages."""
+    messages: List[str]
+
+
 def get_rectangle_coords(start: Position, end: Position) -> List[Tuple[int, int]]:
     """Generate all (x, y) coordinates within a rectangle.
 

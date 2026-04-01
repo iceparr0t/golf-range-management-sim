@@ -4,6 +4,7 @@ import unittest
 import tcod
 import tcod.ecs
 from src.systems import rendering
+from src.components import core
 
 class TestUIRenderingSystem(unittest.TestCase):
     """Test suite for validating UI rendering logic."""
@@ -18,6 +19,10 @@ class TestUIRenderingSystem(unittest.TestCase):
             self.skipTest("UIRenderingSystem missing")
             
         world = tcod.ecs.World()
+        manager = world.new_entity()
+        manager.tags.add("manager")
+        manager.components[core.MessageLog] = core.MessageLog(messages=["Test Message"])
+
         root_console = tcod.console.Console(width=80, height=50)
         
         system = rendering.UIRenderingSystem()
