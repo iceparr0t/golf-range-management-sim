@@ -1,0 +1,22 @@
+# Track 03 Implementation Plan: NPC Golfer Cycle & Basic Economy
+
+## Phase 1: Economy & Spawning
+- [ ] Task: Initialize Treasury
+    - [ ] Add `Treasury` component to the `manager` entity in `main.py`.
+- [ ] Task: Implement Golfer Spawner
+    - [ ] Create `src/systems/golfer_ai.py` with a simple spawner that creates a "G" entity.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Economy & Spawning' (Protocol in workflow.md)
+
+## Phase 2: Pro-Shop & Payment
+- [ ] Task: Identify Service Points
+    - [ ] Update `init_world` or spawner to ensure `Pro-Shop` zones are findable by NPCs.
+- [ ] Task: Implement Payment Logic
+    - [ ] Add logic to `GolferAISystem` to move to a Pro-Shop and increment the `Treasury`.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Pro-Shop & Payment' (Protocol in workflow.md)
+
+## Phase 3: Hitting Loop & Departure
+- [ ] Task: Implement Hitting Session
+    - [ ] Add logic for golfers to find an empty `Hitting Bay` after paying and stay there for N ticks.
+- [ ] Task: Departure Logic
+    - [ ] Once the session is complete, move the golfer to the map edge and destroy the entity.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Hitting Loop & Departure' (Protocol in workflow.md)
