@@ -9,7 +9,7 @@
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Layout & Sub-Consoles' (Protocol in workflow.md)
 
 ## Phase 2: Status Panel & Messaging
-- [~] Task: Implement Message Log
+- [x] Task: Implement Message Log (74e9375)
     - [ ] Create a system to store and display the last N events in the Footer.
 - [ ] Task: Display Global Stats
     - [ ] Move Treasury and Tick displays into the Sidebar panel with proper formatting.
