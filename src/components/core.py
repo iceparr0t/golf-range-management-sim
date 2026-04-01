@@ -68,6 +68,11 @@ class SelectionEnd:
     """Component tagging the end position of a rectangular selection."""
     pos: Position
 
+@dataclass
+class Treasury:
+    """Component for tracking financial balance."""
+    balance: int = 0
+
 def get_rectangle_coords(start: Position, end: Position) -> List[Tuple[int, int]]:
     """Generate all (x, y) coordinates within a rectangle.
 

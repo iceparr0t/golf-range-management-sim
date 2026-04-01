@@ -21,6 +21,7 @@ def init_world() -> tcod.ecs.World:
     # Create a global manager entity
     manager = world.new_entity()
     manager.tags.add("manager")
+    manager.components[core.Treasury] = core.Treasury(balance=0)
     
     # Create a starting worker
     worker = world.new_entity()
