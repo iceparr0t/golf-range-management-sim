@@ -102,26 +102,18 @@ class TurfSystem:
         Args:
             world: The TCOD ECS world.
         """
-        # Map positions to turf entities for efficient lookup
-        turf_map = {}
-        for entity in world.Q.all_of(components=[core.Position, core.Turf]):
-            pos = entity.components[core.Position]
-            turf_map[(pos.x, pos.y)] = entity
-
         # Find all golfers currently hitting
-        for golfer_entity in world.Q.all_of(components=[core.Position, core.Golfer, core.UsageTimer]):
+        for golfer_entity in world.Q.all_of(components=[core.Golfer, core.UsageTimer]):
             golfer = golfer_entity.components[core.Golfer]
             if golfer.state != core.GolferState.HITTING:
                 continue
                 
-            # For now, golfers stand ON the tile. 
-            # (Phase 3 will move them to adjacent positions).
-            pos = golfer_entity.components[core.Position]
-            
-            turf_entity = turf_map.get((pos.x, pos.y))
-            if turf_entity:
-                turf = turf_entity.components[core.Turf]
-                if turf.turf_type == core.TurfType.GRASS:
-                    turf.health = max(0, turf.health - 1)
-                elif turf.turf_type == core.TurfType.MAT:
-                    turf.wear = min(100, turf.wear + 1)
+            # Use relation to find target turf
+            if core.UsageTimer in golfer_entity.relation_tag:
+                turf_entity = golfer_entity.relation_tag[core.UsageTimer]
+                if core.Turf in turf_entity.components:
+                    turf = turf_entity.components[core.Turf]
+                    if turf.turf_type == core.TurfType.GRASS:
+                        turf.health = max(0, turf.health - 1)
+                    elif turf.turf_type == core.TurfType.MAT:
+                        turf.wear = min(100, turf.wear + 1)

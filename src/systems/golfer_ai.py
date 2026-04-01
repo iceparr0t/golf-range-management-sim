@@ -130,11 +130,15 @@ class GolferAISystem:
         target = usable_bays[0]
         target_pos = target.components[core.Position]
         
+        # Pick adjacent position (e.g., x-1)
         entity.components[core.Task] = core.Task(
-            target_x=target_pos.x,
+            target_x=target_pos.x - 1,
             target_y=target_pos.y,
             reach=0
         )
+        # Store the target tile entity as a relation for the session
+        entity.relation_tag[core.UsageTimer] = target
+        
         entity.components[core.Golfer].state = core.GolferState.HITTING
         target.tags.add("occupied")
 
@@ -232,12 +236,23 @@ class SessionSystem:
                     if core.UsageTimer in entity.components:
                         del entity.components[core.UsageTimer]
                     
-                    # Release the bay
-                    pos = entity.components[core.Position]
-                    for bay in world.Q.all_of(components=[core.Position, core.Zone], tags=["occupied"]):
-                        if bay.components[core.Position] == pos:
+                    # Release the bay using relation
+                    if core.UsageTimer in entity.relation_tag:
+                        bay = entity.relation_tag[core.UsageTimer]
+                        if "occupied" in bay.tags:
                             bay.tags.remove("occupied")
-                            break
+                        del entity.relation_tag[core.UsageTimer]
+                    
+                    # (Fallback) Release by position if relation failed
+                    else:
+                        pos = entity.components[core.Position]
+                        for bay in world.Q.all_of(components=[core.Position, core.Zone], tags=["occupied"]):
+                            # Adjacent check or same tile? 
+                            # Since we moved to x-1, we look for x+1
+                            b_pos = bay.components[core.Position]
+                            if b_pos.x == pos.x + 1 and b_pos.y == pos.y:
+                                bay.tags.remove("occupied")
+                                break
 
 
 def cleanup_destroyed_entities(world: tcod.ecs.World) -> None:
