@@ -3,7 +3,7 @@
 import unittest
 import tcod.ecs
 from src.components import core
-from src.systems.movement import MovementSystem
+from src.systems import movement
 
 class TestMovementSystem(unittest.TestCase):
     """Test suite for validating entity movement logic."""
@@ -16,7 +16,7 @@ class TestMovementSystem(unittest.TestCase):
         worker.components[core.Task] = core.Task(target_x=2, target_y=2)
         worker.components[core.Worker] = core.Worker(state=core.WorkerState.MOVING)
         
-        system = MovementSystem()
+        system = movement.MovementSystem()
         
         # Move step 1 (to 1,1)
         system.update(world)
@@ -48,7 +48,7 @@ class TestMovementSystem(unittest.TestCase):
         worker.components[core.Task] = core.Task(target_x=2, target_y=2, reach=1)
         worker.components[core.Worker] = core.Worker(state=core.WorkerState.MOVING)
         
-        system = MovementSystem()
+        system = movement.MovementSystem()
         
         # Step 1: Move to (1,1)
         system.update(world)
@@ -67,7 +67,7 @@ class TestMovementSystem(unittest.TestCase):
         worker.components[core.Position] = core.Position(x=0, y=0)
         worker.components[core.Task] = core.Task(target_x=-1, target_y=-1)
         
-        system = MovementSystem()
+        system = movement.MovementSystem()
         system.update(world)
         pos = worker.components[core.Position]
         self.assertEqual(pos.x, -1)

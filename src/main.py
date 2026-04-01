@@ -5,10 +5,10 @@ import tcod
 import tcod.ecs
 import tcod.event
 from src.components import core
-from src.systems.rendering import RenderingSystem
-from src.systems.movement import MovementSystem
-from src.systems.construction import ConstructionSystem
-from src.systems.task_assignment import TaskAssignmentSystem
+from src.systems import rendering
+from src.systems import movement
+from src.systems import construction
+from src.systems import task_assignment
 
 def init_world() -> tcod.ecs.World:
     """Initialize the ECS world and populate it with starting entities.
@@ -127,10 +127,10 @@ def main() -> None:
     tileset = setup_tcod()
     
     world = init_world()
-    rendering_system = RenderingSystem()
-    movement_system = MovementSystem()
-    construction_system = ConstructionSystem()
-    task_assignment_system = TaskAssignmentSystem()
+    rendering_system = rendering.RenderingSystem()
+    movement_system = movement.MovementSystem()
+    construction_system = construction.ConstructionSystem()
+    task_assignment_system = task_assignment.TaskAssignmentSystem()
     
     # Identify key entities
     cursor = list(world.Q.all_of(tags=["cursor"]))[0]

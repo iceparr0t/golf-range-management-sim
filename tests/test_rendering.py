@@ -4,7 +4,7 @@ import unittest
 import tcod
 import tcod.ecs
 from src.components import core
-from src.systems.rendering import RenderingSystem
+from src.systems import rendering
 
 class TestRenderingSystem(unittest.TestCase):
     """Test suite for validating entity rendering logic."""
@@ -21,7 +21,7 @@ class TestRenderingSystem(unittest.TestCase):
         console = tcod.console.Console(width=10, height=10)
         
         # Run rendering system
-        system = RenderingSystem()
+        system = rendering.RenderingSystem()
         system.update(world, console)
         
         # Check if the character was printed (index is y, x)

@@ -3,7 +3,7 @@
 import unittest
 import tcod.ecs
 from src.components import core
-from src.systems.task_assignment import TaskAssignmentSystem
+from src.systems import task_assignment
 
 class TestTaskAssignmentSystem(unittest.TestCase):
     """Test suite for validating continuous task assignment."""
@@ -22,7 +22,7 @@ class TestTaskAssignmentSystem(unittest.TestCase):
         site.components[core.Position] = core.Position(x=5, y=5)
         site.components[core.BuildingSite] = core.BuildingSite(progress=0, effort=100)
         
-        system = TaskAssignmentSystem()
+        system = task_assignment.TaskAssignmentSystem()
         system.update(world)
         
         # Worker should now have a task
@@ -40,7 +40,7 @@ class TestTaskAssignmentSystem(unittest.TestCase):
         site.components[core.Position] = core.Position(x=5, y=5)
         site.components[core.BuildingSite] = core.BuildingSite(progress=100, effort=100)
         
-        system = TaskAssignmentSystem()
+        system = task_assignment.TaskAssignmentSystem()
         system.update(world)
         
         self.assertNotIn(core.Task, worker.components)

@@ -3,7 +3,7 @@
 import unittest
 import tcod.ecs
 from src.components import core
-from src.systems.construction import ConstructionSystem
+from src.systems import construction
 
 class TestConstructionSystem(unittest.TestCase):
     """Test suite for validating construction progress logic."""
@@ -23,7 +23,7 @@ class TestConstructionSystem(unittest.TestCase):
         worker.components[core.Worker] = core.Worker(state=core.WorkerState.IDLE)
         worker.components[core.Task] = core.Task(target_x=5, target_y=5)
         
-        system = ConstructionSystem()
+        system = construction.ConstructionSystem()
         
         # Tick 1
         system.update(world)
@@ -56,7 +56,7 @@ class TestConstructionSystem(unittest.TestCase):
         worker.components[core.Worker] = core.Worker(state=core.WorkerState.IDLE)
         worker.components[core.Task] = core.Task(target_x=5, target_y=5, reach=1)
         
-        system = ConstructionSystem()
+        system = construction.ConstructionSystem()
         system.update(world)
         
         self.assertEqual(site.components[core.BuildingSite].progress, 1)

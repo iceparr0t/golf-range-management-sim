@@ -4,7 +4,7 @@ import unittest
 import tcod
 import tcod.ecs
 from src.components import core
-from src.systems.rendering import RenderingSystem
+from src.systems import rendering
 
 class TestRenderingFeedback(unittest.TestCase):
     """Test suite for validating entity rendering changes based on state."""
@@ -18,7 +18,7 @@ class TestRenderingFeedback(unittest.TestCase):
         site.components[core.Renderable] = core.Renderable(char=".", color=(100, 100, 100))
         
         console = tcod.console.Console(width=10, height=10)
-        system = RenderingSystem()
+        system = rendering.RenderingSystem()
         
         # 0% progress
         system.update(world, console)
@@ -41,7 +41,7 @@ class TestRenderingFeedback(unittest.TestCase):
         """Verify that all zone types render correctly when complete."""
         world = tcod.ecs.World()
         console = tcod.console.Console(width=10, height=10)
-        system = RenderingSystem()
+        system = rendering.RenderingSystem()
         
         mapping = {
             core.ZoneType.HITTING_BAY: "H",
@@ -69,7 +69,7 @@ class TestRenderingFeedback(unittest.TestCase):
         entity.components[core.Renderable] = core.Renderable(char="@", color=(123, 123, 123))
         
         console = tcod.console.Console(width=10, height=10)
-        system = RenderingSystem()
+        system = rendering.RenderingSystem()
         
         system.update(world, console)
         self.assertEqual(list(console.fg[0, 0]), [123, 123, 123])
