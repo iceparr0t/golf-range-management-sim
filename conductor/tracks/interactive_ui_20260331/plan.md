@@ -1,6 +1,6 @@
 # Track 04 Implementation Plan: Interactive UI & HUD
 
-## Phase 1: Layout & Sub-Consoles
+## Phase 1: Layout & Sub-Consoles [checkpoint: e17526d]
 - [x] Task: Define Layout Constants (2155d6e)
     - [ ] Add constants for panel sizes and positions in `src/main.py`.
 - [x] Task: Implement Sub-Console Rendering (6e3fa0b)
@@ -9,7 +9,7 @@
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Layout & Sub-Consoles' (Protocol in workflow.md)
 
 ## Phase 2: Status Panel & Messaging
-- [ ] Task: Implement Message Log
+- [~] Task: Implement Message Log
     - [ ] Create a system to store and display the last N events in the Footer.
 - [ ] Task: Display Global Stats
     - [ ] Move Treasury and Tick displays into the Sidebar panel with proper formatting.
@@ -21,3 +21,4 @@
 - [ ] Task: Implement Detail Panel
     - [ ] Display specific data (e.g., Worker State, Building %) in the Sidebar when an entity is highlighted.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Selection & Detail View' (Protocol in workflow.md)
+kflow.md)
