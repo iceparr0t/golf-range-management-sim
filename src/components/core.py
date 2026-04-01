@@ -115,6 +115,29 @@ class Selected:
     """Tag component for entities currently selected by the player."""
 
 
+class TurfType(Enum):
+    """Enum representing the type of turf on a tile."""
+    MAT = auto()
+    GRASS = auto()
+
+
+class TurfState(Enum):
+    """Enum representing the growth or maintenance state of turf."""
+    DIRT = auto()
+    SPROUT = auto()
+    MATURE = auto()
+
+
+@dataclass
+class Turf:
+    """Component for storing turf information on a tile."""
+    turf_type: TurfType
+    state: TurfState = TurfState.DIRT
+    health: int = 100
+    wear: int = 0
+    last_tick: int = 0
+
+
 def get_rectangle_coords(start: Position, end: Position) -> List[Tuple[int, int]]:
     """Generate all (x, y) coordinates within a rectangle.
 
