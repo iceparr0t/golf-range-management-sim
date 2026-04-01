@@ -53,5 +53,27 @@ class TestUIRenderingSystem(unittest.TestCase):
         non_zero_cells = (root_console.ch != 0).sum()
         self.assertGreater(non_zero_cells, 0)
 
+    def test_ui_rendering_draws_selection_details(self):
+        """Verify that UIRenderingSystem draws details of Selected entity."""
+        world = tcod.ecs.World()
+        # Setup manager so system doesn't crash
+        manager = world.new_entity()
+        manager.tags.add("manager")
+        
+        # Create a selected worker
+        worker = world.new_entity()
+        worker.components[core.Position] = core.Position(x=5, y=5)
+        worker.components[core.Renderable] = core.Renderable(char="W", color=(255,255,255))
+        worker.components[core.Worker] = core.Worker(state=core.WorkerState.BUSY)
+        worker.components[core.Selected] = core.Selected()
+
+        root_console = tcod.console.Console(width=80, height=50)
+        system = rendering.UIRenderingSystem()
+        system.update(world, root_console, tick=0)
+        
+        # Again, loose verification by checking console modified
+        non_zero_cells = (root_console.ch != 0).sum()
+        self.assertGreater(non_zero_cells, 0)
+
 if __name__ == '__main__':
     unittest.main()

@@ -114,6 +114,47 @@ class UIRenderingSystem:
                 fg=(0, 255, 0)
             )
 
+        # Display Selection Details
+        selected_entities = list(world.Q.all_of(components=[core.Selected, core.Position]))
+        if selected_entities:
+            entity = selected_entities[0]
+            pos = entity.components[core.Position]
+            
+            y_start = 7
+            root_console.print(
+                x=constants.VIEWPORT_WIDTH + 1,
+                y=y_start,
+                string="--- Selection ---",
+                fg=(255, 255, 0)
+            )
+            root_console.print(
+                x=constants.VIEWPORT_WIDTH + 1,
+                y=y_start + 1,
+                string=f"Pos: ({pos.x}, {pos.y})",
+                fg=(200, 200, 200)
+            )
+            
+            y_offset = y_start + 3
+            # Component-specific details
+            if core.Worker in entity.components:
+                state = entity.components[core.Worker].state.name
+                root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset, string=f"Type: Staff", fg=(0, 255, 255))
+                root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+1, string=f"State: {state}", fg=(200, 200, 200))
+                y_offset += 3
+            
+            if core.Golfer in entity.components:
+                state = entity.components[core.Golfer].state.name
+                root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset, string=f"Type: Golfer", fg=(255, 255, 255))
+                root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+1, string=f"State: {state}", fg=(200, 200, 200))
+                y_offset += 3
+
+            if core.BuildingSite in entity.components:
+                site = entity.components[core.BuildingSite]
+                percent = int((site.progress / site.effort) * 100)
+                root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset, string=f"Type: Site", fg=(150, 150, 150))
+                root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+1, string=f"Build: {percent}%", fg=(200, 200, 200))
+                y_offset += 3
+
         # Draw Footer border
         root_console.draw_frame(
             x=0,
