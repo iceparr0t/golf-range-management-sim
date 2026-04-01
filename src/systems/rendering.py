@@ -76,12 +76,13 @@ class RenderingSystem:
 class UIRenderingSystem:
     """System responsible for drawing the management UI (Sidebar, Footer)."""
 
-    def update(self, world: tcod.ecs.World, root_console: tcod.console.Console) -> None:
+    def update(self, world: tcod.ecs.World, root_console: tcod.console.Console, tick: int) -> None:
         """Draw the UI panels and frames to the root console.
 
         Args:
             world: The TCOD ECS world.
             root_console: The main TCOD console.
+            tick: The current simulation tick count.
         """
         # Draw Sidebar border
         root_console.draw_frame(
@@ -93,6 +94,25 @@ class UIRenderingSystem:
             fg=(255, 255, 255),
             bg=(0, 0, 0),
         )
+
+        manager = list(world.Q.all_of(tags=["manager"]))[0]
+
+        # Display Global Stats in Sidebar
+        root_console.print(
+            x=constants.VIEWPORT_WIDTH + 1,
+            y=2,
+            string=f"Tick: {tick}",
+            fg=(200, 200, 200)
+        )
+        
+        if core.Treasury in manager.components:
+            balance = manager.components[core.Treasury].balance
+            root_console.print(
+                x=constants.VIEWPORT_WIDTH + 1,
+                y=4,
+                string=f"Funds: ${balance}",
+                fg=(0, 255, 0)
+            )
 
         # Draw Footer border
         root_console.draw_frame(

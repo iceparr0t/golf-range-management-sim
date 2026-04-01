@@ -199,14 +199,11 @@ def main() -> None:
                         viewport_console.rgb["bg"][y, x] = (100, 100, 0)
             
             # Render UI to root
-            ui_rendering_system.update(world, root_console)
+            ui_rendering_system.update(world, root_console, tick)
             
             # Blit viewport to root
             viewport_console.blit(root_console, 0, 0)
             
-            # Display tick counter and treasury (legacy location, will move in Phase 2)
-            root_console.print(x=constants.VIEWPORT_WIDTH + 2, y=2, string=f"Tick: {tick}")
-            root_console.print(x=constants.VIEWPORT_WIDTH + 2, y=3, string=f"Treasury: ${manager.components[core.Treasury].balance}")
             tick += 1
             
             context.present(root_console)
