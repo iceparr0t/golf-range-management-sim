@@ -21,7 +21,9 @@ class MovementSystem:
             
             if distance <= task.reach:
                 if core.Worker in entity.components:
-                    entity.components[core.Worker].state = core.WorkerState.IDLE
+                    # Only set to IDLE if they were MOVING
+                    if entity.components[core.Worker].state == core.WorkerState.MOVING:
+                        entity.components[core.Worker].state = core.WorkerState.IDLE
                 continue
 
             dx = 0
