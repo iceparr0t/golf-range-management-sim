@@ -9,14 +9,14 @@
     - [ ] Implement wear accumulation for both Grass and Mats when a session is active.
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Turf Component & Lifecycle' (Protocol in workflow.md) (c484c71)
 
-## Phase 2: Maintenance & Task Spawning [checkpoint: TBD]
-- [ ] Task: Implement Turf Task Generator
+## Phase 2: Maintenance & Task Spawning [checkpoint: 1e1b728]
+- [x] Task: Implement Turf Task Generator (1f05742)
     - [ ] Add logic to `src/systems/turf.py` to spawn `Seeding`, `Watering`, `Mowing`, and `Mat Replacement` tasks.
     - [ ] Ensure tasks are only spawned when thresholds (e.g., < 20% health, 100% wear) are met.
-- [ ] Task: Worker Maintenance Interaction
+- [x] Task: Worker Maintenance Interaction (1cca74d)
     - [ ] Update `src/systems/task_assignment.py` (or relevant system) to handle these new task types.
     - [ ] Ensure workers "repair" or "advance" the turf state upon completion.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Maintenance & Task Spawning' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Maintenance & Task Spawning' (Protocol in workflow.md) (1e1b728)
 
 ## Phase 3: Golfer Interaction: Selection & Positioning [checkpoint: TBD]
 - [ ] Task: Refine Golfer Hitting Tile Selection
