@@ -11,6 +11,14 @@ from src.systems import construction
 from src.systems import task_assignment
 from src.systems import golfer_ai
 
+# UI Layout Constants
+SCREEN_WIDTH = 80
+SCREEN_HEIGHT = 50
+SIDEBAR_WIDTH = 20
+FOOTER_HEIGHT = 10
+VIEWPORT_WIDTH = SCREEN_WIDTH - SIDEBAR_WIDTH
+VIEWPORT_HEIGHT = SCREEN_HEIGHT - FOOTER_HEIGHT
+
 def init_world() -> tcod.ecs.World:
     """Initialize the ECS world and populate it with starting entities.
 
@@ -157,13 +165,13 @@ def main() -> None:
     
     tick = 0
     with tcod.context.new(
-        columns=80,
-        rows=50,
+        columns=SCREEN_WIDTH,
+        rows=SCREEN_HEIGHT,
         tileset=tileset,
         title="Golf Range Management Sim",
         vsync=True,
     ) as context:
-        root_console = tcod.console.Console(80, 50)
+        root_console = tcod.console.Console(SCREEN_WIDTH, SCREEN_HEIGHT)
         
         while True:
             root_console.clear()
