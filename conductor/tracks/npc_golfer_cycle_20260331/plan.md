@@ -14,9 +14,9 @@
     - [ ] Add logic to `GolferAISystem` to move to a Pro-Shop and increment the `Treasury`.
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Pro-Shop & Payment' (Protocol in workflow.md) (2465744)
 
-## Phase 3: Hitting Loop & Departure
+## Phase 3: Hitting Loop & Departure [checkpoint: e51b965]
 - [x] Task: Implement Hitting Session (6ead22a)
     - [ ] Add logic for golfers to find an empty `Hitting Bay` after paying and stay there for N ticks.
 - [x] Task: Departure Logic (6ead22a)
     - [ ] Once the session is complete, move the golfer to the map edge and destroy the entity.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Hitting Loop & Departure' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Hitting Loop & Departure' (Protocol in workflow.md) (e51b965)
