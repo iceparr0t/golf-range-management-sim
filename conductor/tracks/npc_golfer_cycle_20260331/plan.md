@@ -1,7 +1,7 @@
 # Track 03 Implementation Plan: NPC Golfer Cycle & Basic Economy
 
 ## Phase 1: Economy & Spawning
-- [ ] Task: Initialize Treasury
+- [x] Task: Initialize Treasury (79cbc3d)
     - [ ] Add `Treasury` component to the `manager` entity in `main.py`.
 - [ ] Task: Implement Golfer Spawner
     - [ ] Create `src/systems/golfer_ai.py` with a simple spawner that creates a "G" entity.
