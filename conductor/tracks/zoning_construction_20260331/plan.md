@@ -12,13 +12,13 @@
 ## Phase 2: Construction Logic [checkpoint: 8753201]
 - [x] Task: Implement Construction System (a4d6276)
     - [ ] Create `src/systems/construction.py` to increment progress on `BuildingSite` entities.
-- [x] Task: Task Spawner for Zones (3283173)
+- [x] Task: Task Spawner for Zones (e122495)
     - [ ] Create a system that converts a finished "Selection" into a `BuildingSite` entity with a `Task` attached.
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Construction Logic' (Protocol in workflow.md) (8753201)
 
 ## Phase 3: Visual Feedback & Integration
 - [x] Task: Update Rendering for Sites (563349c)
     - [ ] Update `RenderingSystem` to show building progress (e.g., different characters or colors based on %).
-- [ ] Task: Full Loop Verification
+- [~] Task: Full Loop Verification
     - [ ] Verify: Player designates area -> Site appears -> Worker moves to site -> Site completes -> Zone is established.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Visual Feedback & Integration' (Protocol in workflow.md)
