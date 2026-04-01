@@ -1,13 +1,13 @@
 # Track 05 Implementation Plan: Turf Systems and Hitting Zones
 
-## Phase 1: Turf Component & Lifecycle [checkpoint: TBD]
-- [ ] Task: Define Turf Component & States
+## Phase 1: Turf Component & Lifecycle [checkpoint: c484c71]
+- [x] Task: Define Turf Component & States (803423a)
     - [ ] Create `TurfType` and `TurfState` enums in `src/components/core.py`.
     - [ ] Add `Turf` component with `type`, `state`, `health`, `wear`, and `last_tick`.
-- [ ] Task: Implement Turf Lifecycle Logic
+- [x] Task: Implement Turf Lifecycle Logic (c9e7a19)
     - [ ] Create `src/systems/turf.py` to handle growth transitions (DIRT -> SPROUT -> MATURE) based on ticks and maintenance.
     - [ ] Implement wear accumulation for both Grass and Mats when a session is active.
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Turf Component & Lifecycle' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Turf Component & Lifecycle' (Protocol in workflow.md) (c484c71)
 
 ## Phase 2: Maintenance & Task Spawning [checkpoint: TBD]
 - [ ] Task: Implement Turf Task Generator
