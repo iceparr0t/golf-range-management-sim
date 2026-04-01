@@ -20,21 +20,22 @@ class TaskAssignmentSystem:
         if not idle_workers:
             return
 
-        # 2. Find all incomplete, unassigned building sites
-        unassigned_sites = []
-        for site in world.Q.all_of(components=[core.Position, core.BuildingSite]).none_of(tags=["assigned"]):
-            if not site.components[core.BuildingSite].is_complete:
-                unassigned_sites.append(site)
+        # 2. Find all incomplete, unassigned tasks (BuildingSites)
+        unassigned_tasks = []
+        # Find sites/tasks with a BuildingSite component that aren't assigned
+        for entity in world.Q.all_of(components=[core.Position, core.BuildingSite]).none_of(tags=["assigned"]):
+            if not entity.components[core.BuildingSite].is_complete:
+                unassigned_tasks.append(entity)
 
         # 3. Pair them up
-        for worker, site in zip(idle_workers, unassigned_sites):
-            site_pos = site.components[core.Position]
+        for worker, entity in zip(idle_workers, unassigned_tasks):
+            target_pos = entity.components[core.Position]
             worker.components[core.Task] = core.Task(
-                target_x=site_pos.x, 
-                target_y=site_pos.y,
+                target_x=target_pos.x, 
+                target_y=target_pos.y,
                 reach=1
             )
-            site.tags.add("assigned")
+            entity.tags.add("assigned")
             worker.components[core.Worker].state = core.WorkerState.MOVING
 
 

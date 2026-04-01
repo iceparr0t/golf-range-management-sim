@@ -46,12 +46,49 @@ class ConstructionSystem:
                             worker.components[core.Worker].state = core.WorkerState.BUSY
                         else:
                             # Site is complete.
-                            # If it's a Pro-Shop, tag it as a payment area
-                            if core.Zone in site.components and site.components[core.Zone].zone_type == core.ZoneType.PRO_SHOP:
-                                site.tags.add("payment_area")
-
                             # Release the worker.
                             del worker.components[core.Task]
                             worker.components[core.Worker].state = core.WorkerState.IDLE
+                            
+                            # Finalize task effects
+                            self._finalize_task(world, site)
                         
                         break # Only one worker per site for now
+
+    def _finalize_task(self, world: tcod.ecs.World, task_entity: tcod.ecs.Entity) -> None:
+        """Apply side-effects of a completed task.
+
+        Args:
+            world: The TCOD ECS world.
+            task_entity: The completed task/site entity.
+        """
+        # 1. Pro-Shop completion
+        if core.Zone in task_entity.components and task_entity.components[core.Zone].zone_type == core.ZoneType.PRO_SHOP:
+            task_entity.tags.add("payment_area")
+
+        # 2. Turf Maintenance tasks
+        pos = task_entity.components[core.Position]
+        # Find turf at this position
+        for turf_entity in world.Q.all_of(components=[core.Position, core.Turf]):
+            t_pos = turf_entity.components[core.Position]
+            if t_pos.x == pos.x and t_pos.y == pos.y:
+                turf = turf_entity.components[core.Turf]
+                
+                if "task_seeding" in task_entity.tags:
+                    turf.state = core.TurfState.SPROUT
+                elif "task_watering" in task_entity.tags:
+                    # For now watering just lets it continue growing, but we can't 
+                    # jump state easily without more logic. 
+                    # Let's say it just resets last_tick for now or we jump to mature?
+                    # The spec says watering/mowing increases condition.
+                    turf.state = core.TurfState.MATURE # Jump to mature for simplicity now
+                elif "task_mowing" in task_entity.tags:
+                    turf.health = 100
+                elif "task_mat_replacement" in task_entity.tags:
+                    turf.wear = 0
+                
+                # Maintenance tasks are destroyed upon completion
+                if any(tag in task_entity.tags for tag in ["task_seeding", "task_watering", "task_mowing", "task_mat_replacement"]):
+                    task_entity.tags.add("destroyed")
+                
+                break
