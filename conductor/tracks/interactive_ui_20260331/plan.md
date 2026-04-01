@@ -1,7 +1,7 @@
 # Track 04 Implementation Plan: Interactive UI & HUD
 
 ## Phase 1: Layout & Sub-Consoles
-- [ ] Task: Define Layout Constants
+- [x] Task: Define Layout Constants (2155d6e)
     - [ ] Add constants for panel sizes and positions in `src/main.py`.
 - [ ] Task: Implement Sub-Console Rendering
     - [ ] Refactor `src/systems/rendering.py` to draw to a viewport console instead of root.
