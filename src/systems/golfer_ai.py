@@ -4,6 +4,7 @@ import random
 import tcod.ecs
 from src.components import core
 
+
 class GolferSpawnSystem:
     """System responsible for periodic creation of NPC golfers."""
 
@@ -44,6 +45,7 @@ class GolferSpawnSystem:
         golfer.components[core.Golfer] = core.Golfer(state=core.GolferState.ENTERING)
         golfer.tags.add("golfer")
 
+
 class GolferAISystem:
     """System responsible for managing golfer state transitions and navigation."""
 
@@ -53,7 +55,8 @@ class GolferAISystem:
         Args:
             world: The TCOD ECS world.
         """
-        for entity in list(world.Q.all_of(components=[core.Position, core.Golfer]).none_of(tags=["destroyed"])):
+        # Exclude entities marked for destruction
+        for entity in world.Q.all_of(components=[core.Position, core.Golfer]).none_of(tags=["destroyed"]):
             golfer = entity.components[core.Golfer]
             
             if golfer.state == core.GolferState.ENTERING:
@@ -66,7 +69,12 @@ class GolferAISystem:
                 self._handle_leaving(world, entity)
 
     def _handle_entering(self, world: tcod.ecs.World, entity: tcod.ecs.Entity) -> None:
-        """Direct newly entered golfers to a payment area."""
+        """Direct newly entered golfers to a payment area.
+
+        Args:
+            world: The TCOD ECS world.
+            entity: The golfer entity to update.
+        """
         if core.Task in entity.components:
             return
 
@@ -84,7 +92,12 @@ class GolferAISystem:
         )
 
     def _handle_paying(self, world: tcod.ecs.World, entity: tcod.ecs.Entity) -> None:
-        """Direct paid golfers to a hitting bay."""
+        """Direct paid golfers to a hitting bay.
+
+        Args:
+            world: The TCOD ECS world.
+            entity: The golfer entity to update.
+        """
         if core.Task in entity.components:
             return
 
@@ -106,7 +119,12 @@ class GolferAISystem:
         target.tags.add("occupied")
 
     def _handle_hitting(self, world: tcod.ecs.World, entity: tcod.ecs.Entity) -> None:
-        """Handle behavior while in hitting state (arrival check)."""
+        """Handle behavior while in hitting state (arrival check).
+
+        Args:
+            world: The TCOD ECS world.
+            entity: The golfer entity to update.
+        """
         pos = entity.components[core.Position]
         task = entity.components.get(core.Task)
         
@@ -116,7 +134,12 @@ class GolferAISystem:
             del entity.components[core.Task]
 
     def _handle_leaving(self, world: tcod.ecs.World, entity: tcod.ecs.Entity) -> None:
-        """Direct golfers to the exit and mark them for destruction."""
+        """Direct golfers to the exit and mark them for destruction.
+
+        Args:
+            world: The TCOD ECS world.
+            entity: The golfer entity to update.
+        """
         pos = entity.components[core.Position]
         
         # If at exit (x=0), mark for destruction
@@ -131,6 +154,7 @@ class GolferAISystem:
                 target_y=pos.y,
                 reach=0
             )
+
 
 class EconomySystem:
     """System responsible for processing financial transactions."""
@@ -157,6 +181,7 @@ class EconomySystem:
                 entity.components[core.Golfer].state = core.GolferState.PAYING
                 if core.Task in entity.components:
                     del entity.components[core.Task]
+
 
 class SessionSystem:
     """System responsible for managing time-limited activities."""
@@ -193,6 +218,7 @@ class SessionSystem:
                         if bay.components[core.Position] == pos:
                             bay.tags.remove("occupied")
                             break
+
 
 def cleanup_destroyed_entities(world: tcod.ecs.World) -> None:
     """Permanently remove entities marked with the 'destroyed' tag.

@@ -4,11 +4,13 @@ from dataclasses import dataclass
 from enum import Enum, auto
 from typing import Tuple, List
 
+
 class WorkerState(Enum):
     """Enum representing the possible states of a worker agent."""
     IDLE = auto()
     MOVING = auto()
     BUSY = auto()
+
 
 class GolferState(Enum):
     """Enum representing the possible states of a golfer agent."""
@@ -17,6 +19,7 @@ class GolferState(Enum):
     HITTING = auto()
     LEAVING = auto()
 
+
 class ZoneType(Enum):
     """Enum representing types of functional zones."""
     HITTING_BAY = auto()
@@ -24,11 +27,13 @@ class ZoneType(Enum):
     DRIVING_RANGE = auto()
     MAINTENANCE = auto()
 
+
 @dataclass(frozen=True)
 class Position:
     """Component for storing (x, y) coordinates of an entity."""
     x: int
     y: int
+
 
 @dataclass(frozen=True)
 class Renderable:
@@ -37,20 +42,24 @@ class Renderable:
     color: Tuple[int, int, int]
     z_index: int = 0
 
+
 @dataclass
 class Worker:
     """Component for entities that act as workers in the simulation."""
     state: WorkerState = WorkerState.IDLE
+
 
 @dataclass
 class Golfer:
     """Component for entities that act as golfers in the simulation."""
     state: GolferState = GolferState.ENTERING
 
+
 @dataclass
 class UsageTimer:
     """Component for tracking remaining time for a service (e.g., hitting balls)."""
     remaining: int
+
 
 @dataclass(frozen=True)
 class Task:
@@ -59,10 +68,12 @@ class Task:
     target_y: int
     reach: int = 0
 
+
 @dataclass(frozen=True)
 class Zone:
     """Component identifying an entity as part of a specific functional zone."""
     zone_type: ZoneType
+
 
 @dataclass
 class BuildingSite:
@@ -75,20 +86,24 @@ class BuildingSite:
         """Return True if progress has reached or exceeded effort."""
         return self.progress >= self.effort
 
+
 @dataclass(frozen=True)
 class SelectionStart:
     """Component tagging the start position of a rectangular selection."""
     pos: Position
+
 
 @dataclass(frozen=True)
 class SelectionEnd:
     """Component tagging the end position of a rectangular selection."""
     pos: Position
 
+
 @dataclass
 class Treasury:
     """Component for tracking financial balance."""
     balance: int = 0
+
 
 def get_rectangle_coords(start: Position, end: Position) -> List[Tuple[int, int]]:
     """Generate all (x, y) coordinates within a rectangle.
