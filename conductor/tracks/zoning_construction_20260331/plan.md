@@ -20,5 +20,8 @@
 - [x] Task: Update Rendering for Sites (563349c)
     - [ ] Update `RenderingSystem` to show building progress (e.g., different characters or colors based on %).
 - [x] Task: Full Loop Verification (e122495)
-    - [ ] Verify: Player designates area -> Site appears -> Worker moves to site -> Site completes -> Zone is established.
+- [x] Task: Refine worker positioning for visibility (9631938)
+    - [x] Update `Task` component with `reach`.
+    - [x] Update `MovementSystem` to respect `reach`.
+    - [x] Update `ConstructionSystem` to work with adjacent workers.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Visual Feedback & Integration' (Protocol in workflow.md)
