@@ -20,3 +20,6 @@
 - [x] Task: Departure Logic (6ead22a)
     - [ ] Once the session is complete, move the golfer to the map edge and destroy the entity.
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Hitting Loop & Departure' (Protocol in workflow.md) (e51b965)
+
+## Phase: Review Fixes
+- [x] Task: Apply review suggestions (67d0489)
