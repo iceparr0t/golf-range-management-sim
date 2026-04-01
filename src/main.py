@@ -8,6 +8,7 @@ from src.components import core
 from src.systems.rendering import RenderingSystem
 from src.systems.movement import MovementSystem
 from src.systems.construction import ConstructionSystem
+from src.systems.task_assignment import TaskAssignmentSystem
 
 def init_world() -> tcod.ecs.World:
     """Initialize the ECS world and populate it with starting entities.
@@ -83,15 +84,6 @@ def create_building_sites(
         site.components[core.BuildingSite] = core.BuildingSite(progress=0, effort=100)
         site.components[core.Renderable] = core.Renderable(char=".", color=(100, 100, 100))
 
-    # Trigger simple task assignment for any idle workers
-    idle_workers = list(world.Q.all_of(components=[core.Worker]).none_of(components=[core.Task]))
-    unassigned_sites = list(world.Q.all_of(components=[core.BuildingSite]).none_of(tags=["assigned"]))
-    
-    for worker, site in zip(idle_workers, unassigned_sites):
-        site_pos = site.components[core.Position]
-        worker.components[core.Task] = core.Task(target_x=site_pos.x, target_y=site_pos.y)
-        site.tags.add("assigned")
-
 def handle_selection_input(
     world: tcod.ecs.World, cursor: tcod.ecs.Entity, event: tcod.event.KeyDown
 ) -> None:
@@ -136,6 +128,7 @@ def main() -> None:
     rendering_system = RenderingSystem()
     movement_system = MovementSystem()
     construction_system = ConstructionSystem()
+    task_assignment_system = TaskAssignmentSystem()
     
     # Identify key entities
     cursor = list(world.Q.all_of(tags=["cursor"]))[0]
@@ -154,6 +147,7 @@ def main() -> None:
             root_console.clear()
             
             # Update systems
+            task_assignment_system.update(world)
             movement_system.update(world)
             construction_system.update(world)
             rendering_system.update(world, root_console)
