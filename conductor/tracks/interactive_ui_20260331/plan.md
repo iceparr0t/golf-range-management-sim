@@ -1,0 +1,23 @@
+# Track 04 Implementation Plan: Interactive UI & HUD
+
+## Phase 1: Layout & Sub-Consoles
+- [ ] Task: Define Layout Constants
+    - [ ] Add constants for panel sizes and positions in `src/main.py`.
+- [ ] Task: Implement Sub-Console Rendering
+    - [ ] Refactor `src/systems/rendering.py` to draw to a viewport console instead of root.
+    - [ ] Create a `UIRenderingSystem` to draw the Sidebar and Footer frames.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Layout & Sub-Consoles' (Protocol in workflow.md)
+
+## Phase 2: Status Panel & Messaging
+- [ ] Task: Implement Message Log
+    - [ ] Create a system to store and display the last N events in the Footer.
+- [ ] Task: Display Global Stats
+    - [ ] Move Treasury and Tick displays into the Sidebar panel with proper formatting.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Status Panel & Messaging' (Protocol in workflow.md)
+
+## Phase 3: Selection & Detail View
+- [ ] Task: Cursor-Entity Interaction
+    - [ ] Implement logic to detect which entity is at the cursor position.
+- [ ] Task: Implement Detail Panel
+    - [ ] Display specific data (e.g., Worker State, Building %) in the Sidebar when an entity is highlighted.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Selection & Detail View' (Protocol in workflow.md)
