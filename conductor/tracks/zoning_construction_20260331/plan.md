@@ -19,6 +19,6 @@
 ## Phase 3: Visual Feedback & Integration
 - [x] Task: Update Rendering for Sites (563349c)
     - [ ] Update `RenderingSystem` to show building progress (e.g., different characters or colors based on %).
-- [~] Task: Full Loop Verification
+- [x] Task: Full Loop Verification (e122495)
     - [ ] Verify: Player designates area -> Site appears -> Worker moves to site -> Site completes -> Zone is established.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Visual Feedback & Integration' (Protocol in workflow.md)
