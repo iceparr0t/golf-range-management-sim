@@ -9,6 +9,7 @@ from src.systems import rendering
 from src.systems import movement
 from src.systems import construction
 from src.systems import task_assignment
+from src.systems import golfer_ai
 
 def init_world() -> tcod.ecs.World:
     """Initialize the ECS world and populate it with starting entities.
@@ -132,6 +133,7 @@ def main() -> None:
     movement_system = movement.MovementSystem()
     construction_system = construction.ConstructionSystem()
     task_assignment_system = task_assignment.TaskAssignmentSystem()
+    golfer_spawn_system = golfer_ai.GolferSpawnSystem(interval=500)
     
     # Identify key entities
     cursor = list(world.Q.all_of(tags=["cursor"]))[0]
@@ -151,6 +153,7 @@ def main() -> None:
             root_console.clear()
             
             # Update systems
+            golfer_spawn_system.update(world)
             task_assignment_system.update(world)
             construction_system.update(world)
             movement_system.update(world)
