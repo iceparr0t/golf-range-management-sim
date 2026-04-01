@@ -10,6 +10,13 @@ class WorkerState(Enum):
     MOVING = auto()
     BUSY = auto()
 
+class GolferState(Enum):
+    """Enum representing the possible states of a golfer agent."""
+    ENTERING = auto()
+    PAYING = auto()
+    HITTING = auto()
+    LEAVING = auto()
+
 class ZoneType(Enum):
     """Enum representing types of functional zones."""
     HITTING_BAY = auto()
@@ -34,6 +41,11 @@ class Renderable:
 class Worker:
     """Component for entities that act as workers in the simulation."""
     state: WorkerState = WorkerState.IDLE
+
+@dataclass
+class Golfer:
+    """Component for entities that act as golfers in the simulation."""
+    state: GolferState = GolferState.ENTERING
 
 @dataclass(frozen=True)
 class Task:

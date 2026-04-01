@@ -147,6 +147,8 @@ def main() -> None:
     construction_system = construction.ConstructionSystem()
     task_assignment_system = task_assignment.TaskAssignmentSystem()
     golfer_spawn_system = golfer_ai.GolferSpawnSystem(interval=500)
+    golfer_ai_system = golfer_ai.GolferAISystem()
+    economy_system = golfer_ai.EconomySystem()
     
     # Identify key entities
     cursor = list(world.Q.all_of(tags=["cursor"]))[0]
@@ -167,9 +169,11 @@ def main() -> None:
             
             # Update systems
             golfer_spawn_system.update(world)
+            golfer_ai_system.update(world)
             task_assignment_system.update(world)
             construction_system.update(world)
             movement_system.update(world)
+            economy_system.update(world)
             rendering_system.update(world, root_console)
             
             # Display tick counter
