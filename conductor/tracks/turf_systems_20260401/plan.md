@@ -1,0 +1,34 @@
+# Track 05 Implementation Plan: Turf Systems and Hitting Zones
+
+## Phase 1: Turf Component & Lifecycle [checkpoint: TBD]
+- [ ] Task: Define Turf Component & States
+    - [ ] Create `TurfType` and `TurfState` enums in `src/components/core.py`.
+    - [ ] Add `Turf` component with `type`, `state`, `health`, `wear`, and `last_tick`.
+- [ ] Task: Implement Turf Lifecycle Logic
+    - [ ] Create `src/systems/turf.py` to handle growth transitions (DIRT -> SPROUT -> MATURE) based on ticks and maintenance.
+    - [ ] Implement wear accumulation for both Grass and Mats when a session is active.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Turf Component & Lifecycle' (Protocol in workflow.md)
+
+## Phase 2: Maintenance & Task Spawning [checkpoint: TBD]
+- [ ] Task: Implement Turf Task Generator
+    - [ ] Add logic to `src/systems/turf.py` to spawn `Seeding`, `Watering`, `Mowing`, and `Mat Replacement` tasks.
+    - [ ] Ensure tasks are only spawned when thresholds (e.g., < 20% health, 100% wear) are met.
+- [ ] Task: Worker Maintenance Interaction
+    - [ ] Update `src/systems/task_assignment.py` (or relevant system) to handle these new task types.
+    - [ ] Ensure workers "repair" or "advance" the turf state upon completion.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Maintenance & Task Spawning' (Protocol in workflow.md)
+
+## Phase 3: Golfer Interaction: Selection & Positioning [checkpoint: TBD]
+- [ ] Task: Refine Golfer Hitting Tile Selection
+    - [ ] Update `src/systems/golfer_ai.py` to filter hitting tiles in a zone by `health` and `wear` (choosing the "best" one).
+- [ ] Task: Implement Adjacent Hitting Position
+    - [ ] Update golfer AI to move to an **adjacent** tile of the chosen hitting target.
+    - [ ] Ensure the "Hitting" state targets the adjacent tile correctly.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Golfer Interaction: Selection & Positioning' (Protocol in workflow.md)
+
+## Phase 4: Visuals & Detail View [checkpoint: TBD]
+- [ ] Task: Update Rendering System for Turf
+    - [ ] Add glyphs ('.', ',', '"', '#') and colors for different turf types and growth stages in `src/systems/rendering.py`.
+- [ ] Task: Detail Panel: Turf Info
+    - [ ] Update the sidebar to display turf state, health, and wear when the cursor is over a turf tile.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Visuals & Detail View' (Protocol in workflow.md)
