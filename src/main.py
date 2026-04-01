@@ -10,14 +10,7 @@ from src.systems import movement
 from src.systems import construction
 from src.systems import task_assignment
 from src.systems import golfer_ai
-
-# UI Layout Constants
-SCREEN_WIDTH = 80
-SCREEN_HEIGHT = 50
-SIDEBAR_WIDTH = 20
-FOOTER_HEIGHT = 10
-VIEWPORT_WIDTH = SCREEN_WIDTH - SIDEBAR_WIDTH
-VIEWPORT_HEIGHT = SCREEN_HEIGHT - FOOTER_HEIGHT
+from src import constants
 
 def init_world() -> tcod.ecs.World:
     """Initialize the ECS world and populate it with starting entities.
@@ -85,7 +78,11 @@ def handle_cursor_movement(
     elif event.sym == tcod.event.KeySym.RIGHT:
         dx = 1
     
-    return core.Position(x=current_pos.x + dx, y=current_pos.y + dy)
+    # Clamp to viewport bounds
+    new_x = max(0, min(constants.VIEWPORT_WIDTH - 1, current_pos.x + dx))
+    new_y = max(0, min(constants.VIEWPORT_HEIGHT - 1, current_pos.y + dy))
+    
+    return core.Position(x=new_x, y=new_y)
 
 def create_building_sites(
     world: tcod.ecs.World, start: core.Position, end: core.Position, zone_type: core.ZoneType
@@ -151,6 +148,7 @@ def main() -> None:
     
     world = init_world()
     rendering_system = rendering.RenderingSystem()
+    ui_rendering_system = rendering.UIRenderingSystem()
     movement_system = movement.MovementSystem()
     construction_system = construction.ConstructionSystem()
     task_assignment_system = task_assignment.TaskAssignmentSystem()
@@ -165,16 +163,18 @@ def main() -> None:
     
     tick = 0
     with tcod.context.new(
-        columns=SCREEN_WIDTH,
-        rows=SCREEN_HEIGHT,
+        columns=constants.SCREEN_WIDTH,
+        rows=constants.SCREEN_HEIGHT,
         tileset=tileset,
         title="Golf Range Management Sim",
         vsync=True,
     ) as context:
-        root_console = tcod.console.Console(SCREEN_WIDTH, SCREEN_HEIGHT)
+        root_console = tcod.console.Console(constants.SCREEN_WIDTH, constants.SCREEN_HEIGHT)
+        viewport_console = tcod.console.Console(constants.VIEWPORT_WIDTH, constants.VIEWPORT_HEIGHT)
         
         while True:
             root_console.clear()
+            viewport_console.clear()
             
             # Update systems
             golfer_spawn_system.update(world)
@@ -185,20 +185,28 @@ def main() -> None:
             economy_system.update(world)
             session_system.update(world)
             golfer_ai.cleanup_destroyed_entities(world)
-            rendering_system.update(world, root_console)
             
-            # Display tick counter and treasury
-            root_console.print(x=0, y=0, string=f"Tick: {tick}")
-            root_console.print(x=0, y=1, string=f"Treasury: ${manager.components[core.Treasury].balance}")
-            tick += 1
+            # Render world to viewport
+            rendering_system.update(world, viewport_console)
             
-            # Visualize selection rectangle if active
+            # Visualize selection rectangle in viewport
             if core.SelectionStart in manager.components:
                 start_pos = manager.components[core.SelectionStart].pos
                 end_pos = cursor.components[core.Position]
                 for x, y in core.get_rectangle_coords(start_pos, end_pos):
-                    if 0 <= x < root_console.width and 0 <= y < root_console.height:
-                        root_console.rgb["bg"][y, x] = (100, 100, 0)
+                    if 0 <= x < viewport_console.width and 0 <= y < viewport_console.height:
+                        viewport_console.rgb["bg"][y, x] = (100, 100, 0)
+            
+            # Render UI to root
+            ui_rendering_system.update(world, root_console)
+            
+            # Blit viewport to root
+            viewport_console.blit(root_console, 0, 0)
+            
+            # Display tick counter and treasury (legacy location, will move in Phase 2)
+            root_console.print(x=constants.VIEWPORT_WIDTH + 2, y=2, string=f"Tick: {tick}")
+            root_console.print(x=constants.VIEWPORT_WIDTH + 2, y=3, string=f"Treasury: ${manager.components[core.Treasury].balance}")
+            tick += 1
             
             context.present(root_console)
             

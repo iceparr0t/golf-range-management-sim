@@ -3,6 +3,8 @@
 import tcod
 import tcod.ecs
 from src.components import core
+from src import constants
+
 
 class RenderingSystem:
     """System responsible for drawing entities to the screen."""
@@ -12,7 +14,7 @@ class RenderingSystem:
 
         Args:
             world: The TCOD ECS world containing entities to render.
-            console: The TCOD console to draw into.
+            console: The TCOD console to draw into (typically the viewport).
         """
         # Get all renderable entities
         entities = list(world.Q.all_of(components=[core.Position, core.Renderable]))
@@ -69,3 +71,36 @@ class RenderingSystem:
                     string=char,
                     fg=color
                 )
+
+
+class UIRenderingSystem:
+    """System responsible for drawing the management UI (Sidebar, Footer)."""
+
+    def update(self, world: tcod.ecs.World, root_console: tcod.console.Console) -> None:
+        """Draw the UI panels and frames to the root console.
+
+        Args:
+            world: The TCOD ECS world.
+            root_console: The main TCOD console.
+        """
+        # Draw Sidebar border
+        root_console.draw_frame(
+            x=constants.VIEWPORT_WIDTH,
+            y=0,
+            width=constants.SIDEBAR_WIDTH,
+            height=constants.SCREEN_HEIGHT,
+            title="Stats",
+            fg=(255, 255, 255),
+            bg=(0, 0, 0),
+        )
+
+        # Draw Footer border
+        root_console.draw_frame(
+            x=0,
+            y=constants.VIEWPORT_HEIGHT,
+            width=constants.VIEWPORT_WIDTH,
+            height=constants.FOOTER_HEIGHT,
+            title="Messages",
+            fg=(255, 255, 255),
+            bg=(0, 0, 0),
+        )
