@@ -16,7 +16,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Status Panel & Messaging' (Protocol in workflow.md) (b97e43b)
 
 ## Phase 3: Selection & Detail View
-- [ ] Task: Cursor-Entity Interaction
+- [x] Task: Cursor-Entity Interaction (c06c868)
     - [ ] Implement logic to detect which entity is at the cursor position.
 - [ ] Task: Implement Detail Panel
     - [ ] Display specific data (e.g., Worker State, Building %) in the Sidebar when an entity is highlighted.
