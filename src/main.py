@@ -154,6 +154,7 @@ def main() -> None:
     movement_system = movement.MovementSystem()
     construction_system = construction.ConstructionSystem()
     task_assignment_system = task_assignment.TaskAssignmentSystem()
+    selection_system = task_assignment.SelectionSystem()
     golfer_spawn_system = golfer_ai.GolferSpawnSystem(interval=500)
     golfer_ai_system = golfer_ai.GolferAISystem()
     economy_system = golfer_ai.EconomySystem()
@@ -180,6 +181,7 @@ def main() -> None:
             viewport_console.clear()
             
             # Update systems
+            selection_system.update(world)
             golfer_spawn_system.update(world)
             golfer_ai_system.update(world)
             task_assignment_system.update(world)

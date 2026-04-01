@@ -111,6 +111,10 @@ class MessageLog:
     messages: List[str]
 
 
+class Selected:
+    """Tag component for entities currently selected by the player."""
+
+
 def get_rectangle_coords(start: Position, end: Position) -> List[Tuple[int, int]]:
     """Generate all (x, y) coordinates within a rectangle.
 
