@@ -25,3 +25,6 @@
     - [x] Update `MovementSystem` to respect `reach`.
     - [x] Update `ConstructionSystem` to work with adjacent workers.
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Visual Feedback & Integration' (Protocol in workflow.md) (ffc4dea)
+
+## Phase: Review Fixes
+- [x] Task: Apply review suggestions (738e359)
