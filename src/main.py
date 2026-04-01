@@ -10,6 +10,7 @@ from src.systems import movement
 from src.systems import construction
 from src.systems import task_assignment
 from src.systems import golfer_ai
+from src.systems import logging
 from src import constants
 
 def init_world() -> tcod.ecs.World:
@@ -24,6 +25,7 @@ def init_world() -> tcod.ecs.World:
     manager = world.new_entity()
     manager.tags.add("manager")
     manager.components[core.Treasury] = core.Treasury(balance=0)
+    manager.components[core.MessageLog] = core.MessageLog(messages=["Simulation Initialized."])
     
     # Create a starting worker
     worker = world.new_entity()
@@ -220,10 +222,6 @@ def main() -> None:
                     )
                     # Handle selection
                     handle_selection_input(world, cursor, event)
-
-if __name__ == "__main__":
-    main()
-sor, event)
 
 if __name__ == "__main__":
     main()
