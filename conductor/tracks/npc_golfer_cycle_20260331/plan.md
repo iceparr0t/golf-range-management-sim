@@ -3,7 +3,7 @@
 ## Phase 1: Economy & Spawning
 - [x] Task: Initialize Treasury (79cbc3d)
     - [ ] Add `Treasury` component to the `manager` entity in `main.py`.
-- [ ] Task: Implement Golfer Spawner
+- [x] Task: Implement Golfer Spawner (cf7e1fd)
     - [ ] Create `src/systems/golfer_ai.py` with a simple spawner that creates a "G" entity.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Economy & Spawning' (Protocol in workflow.md)
 
