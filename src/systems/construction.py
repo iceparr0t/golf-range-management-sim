@@ -12,27 +12,41 @@ class ConstructionSystem:
         Args:
             world: The TCOD ECS world containing entities to update.
         """
-        # Find all workers currently at a position
-        worker_positions = {}
-        for worker in world.Q.all_of(components=[core.Position, core.Worker]):
-            pos = worker.components[core.Position]
-            worker_positions[(pos.x, pos.y)] = worker
+        # Find all workers currently with a Task
+        workers = list(world.Q.all_of(components=[core.Position, core.Worker, core.Task]))
 
         # Check each building site
         for site in world.Q.all_of(components=[core.Position, core.BuildingSite]):
-            pos = site.components[core.Position]
+            site_pos = site.components[core.Position]
+            site_comp = site.components[core.BuildingSite]
             
-            # If a worker is at the site's position, increment progress
-            if (pos.x, pos.y) in worker_positions:
-                site_comp = site.components[core.BuildingSite]
-                if not site_comp.is_complete:
-                    # Update progress
-                    new_site_comp = core.BuildingSite(
-                        progress=site_comp.progress + 1,
-                        effort=site_comp.effort
-                    )
-                    site.components[core.BuildingSite] = new_site_comp
+            # Look for a worker assigned to this site who is within reach
+            worker_found = False
+            for worker in workers:
+                if core.Task not in worker.components:
+                    continue
+                task = worker.components[core.Task]
+                # Is this worker assigned to this specific site?
+                if task.target_x == site_pos.x and task.target_y == site_pos.y:
+                    worker_pos = worker.components[core.Position]
+                    # Is the worker within reach (distance <= task.reach)?
+                    distance = max(abs(worker_pos.x - site_pos.x), abs(worker_pos.y - site_pos.y))
                     
-                    # Update worker state if they are working
-                    worker = worker_positions[(pos.x, pos.y)]
-                    worker.components[core.Worker].state = core.WorkerState.BUSY
+                    if distance <= task.reach:
+                        worker_found = True
+                        if not site_comp.is_complete:
+                            # Update progress
+                            new_site_comp = core.BuildingSite(
+                                progress=site_comp.progress + 1,
+                                effort=site_comp.effort
+                            )
+                            site.components[core.BuildingSite] = new_site_comp
+                            
+                            # Update worker state
+                            worker.components[core.Worker].state = core.WorkerState.BUSY
+                        else:
+                            # Site is complete. Release the worker.
+                            del worker.components[core.Task]
+                            worker.components[core.Worker].state = core.WorkerState.IDLE
+                        
+                        break # Only one worker per site for now

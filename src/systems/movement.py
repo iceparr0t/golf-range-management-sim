@@ -16,6 +16,14 @@ class MovementSystem:
             pos = entity.components[core.Position]
             task = entity.components[core.Task]
             
+            # Check if already within reach of target (Chebyshev distance)
+            distance = max(abs(pos.x - task.target_x), abs(pos.y - task.target_y))
+            
+            if distance <= task.reach:
+                if core.Worker in entity.components:
+                    entity.components[core.Worker].state = core.WorkerState.IDLE
+                continue
+
             dx = 0
             if task.target_x > pos.x: dx = 1
             elif task.target_x < pos.x: dx = -1
@@ -28,11 +36,5 @@ class MovementSystem:
             new_pos = core.Position(x=pos.x + dx, y=pos.y + dy)
             entity.components[core.Position] = new_pos
             
-            # Check if reached target
-            if new_pos.x == task.target_x and new_pos.y == task.target_y:
-                if core.Worker in entity.components:
-                    entity.components[core.Worker].state = core.WorkerState.IDLE
-                del entity.components[core.Task]
-            else:
-                if core.Worker in entity.components:
-                    entity.components[core.Worker].state = core.WorkerState.MOVING
+            if core.Worker in entity.components:
+                entity.components[core.Worker].state = core.WorkerState.MOVING

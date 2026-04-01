@@ -31,7 +31,8 @@ class TaskAssignmentSystem:
             site_pos = site.components[core.Position]
             worker.components[core.Task] = core.Task(
                 target_x=site_pos.x, 
-                target_y=site_pos.y
+                target_y=site_pos.y,
+                reach=1
             )
             site.tags.add("assigned")
             worker.components[core.Worker].state = core.WorkerState.MOVING

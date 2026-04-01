@@ -26,7 +26,7 @@ def init_world() -> tcod.ecs.World:
     worker = world.new_entity()
     worker.components[core.Position] = core.Position(x=10, y=10)
     worker.components[core.Renderable] = core.Renderable(
-        char="W", color=(0, 255, 255)
+        char="W", color=(0, 255, 255), z_index=10
     )
     worker.components[core.Worker] = core.Worker(state=core.WorkerState.IDLE)
     
@@ -34,7 +34,7 @@ def init_world() -> tcod.ecs.World:
     cursor = world.new_entity()
     cursor.components[core.Position] = core.Position(x=40, y=25)
     cursor.components[core.Renderable] = core.Renderable(
-        char="X", color=(255, 255, 0)
+        char="X", color=(255, 255, 0), z_index=20
     )
     cursor.tags.add("cursor")
     
@@ -82,7 +82,9 @@ def create_building_sites(
         site.components[core.Position] = core.Position(x=x, y=y)
         site.components[core.Zone] = core.Zone(zone_type=zone_type)
         site.components[core.BuildingSite] = core.BuildingSite(progress=0, effort=100)
-        site.components[core.Renderable] = core.Renderable(char=".", color=(100, 100, 100))
+        site.components[core.Renderable] = core.Renderable(
+            char=".", color=(100, 100, 100), z_index=0
+        )
 
 def handle_selection_input(
     world: tcod.ecs.World, cursor: tcod.ecs.Entity, event: tcod.event.KeyDown
@@ -134,6 +136,7 @@ def main() -> None:
     cursor = list(world.Q.all_of(tags=["cursor"]))[0]
     manager = list(world.Q.all_of(tags=["manager"]))[0]
     
+    tick = 0
     with tcod.context.new(
         columns=80,
         rows=50,
@@ -148,9 +151,13 @@ def main() -> None:
             
             # Update systems
             task_assignment_system.update(world)
-            movement_system.update(world)
             construction_system.update(world)
+            movement_system.update(world)
             rendering_system.update(world, root_console)
+            
+            # Display tick counter
+            root_console.print(x=0, y=0, string=f"Tick: {tick}")
+            tick += 1
             
             # Visualize selection rectangle if active
             if core.SelectionStart in manager.components:

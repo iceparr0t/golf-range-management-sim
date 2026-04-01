@@ -28,6 +28,7 @@ class Renderable:
     """Component for storing visual representation data."""
     char: str
     color: Tuple[int, int, int]
+    z_index: int = 0
 
 @dataclass
 class Worker:
@@ -39,6 +40,7 @@ class Task:
     """Component for entities that have an active target to move towards."""
     target_x: int
     target_y: int
+    reach: int = 0
 
 @dataclass(frozen=True)
 class Zone:

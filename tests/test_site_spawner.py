@@ -4,6 +4,7 @@ import unittest
 import tcod.ecs
 from src.main import create_building_sites, init_world
 from src.components import core
+from src.systems.task_assignment import TaskAssignmentSystem
 
 class TestSiteSpawner(unittest.TestCase):
     """Test suite for validating building site generation."""
@@ -24,8 +25,8 @@ class TestSiteSpawner(unittest.TestCase):
             self.assertEqual(site.components[core.Zone].zone_type, core.ZoneType.HITTING_BAY)
             self.assertEqual(site.components[core.BuildingSite].effort, 100) # Default effort
 
-    def test_task_assignment_to_workers(self):
-        """Verify that idle workers are assigned tasks for new sites."""
+    def test_task_assignment_via_system(self):
+        """Verify that idle workers are assigned tasks for new sites via the system."""
         world = init_world()
         # Ensure worker is idle
         worker = list(world.Q.all_of(components=[core.Worker]))[0]
@@ -37,6 +38,10 @@ class TestSiteSpawner(unittest.TestCase):
         end = core.Position(x=5, y=5)
         
         create_building_sites(world, start, end, core.ZoneType.PRO_SHOP)
+        
+        # Run the assignment system
+        system = TaskAssignmentSystem()
+        system.update(world)
         
         # Worker should now have a task for (5,5)
         self.assertIn(core.Task, worker.components)

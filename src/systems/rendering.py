@@ -14,7 +14,13 @@ class RenderingSystem:
             world: The TCOD ECS world containing entities to render.
             console: The TCOD console to draw into.
         """
-        for entity in world.Q.all_of(components=[core.Position, core.Renderable]):
+        # Get all renderable entities
+        entities = list(world.Q.all_of(components=[core.Position, core.Renderable]))
+        
+        # Sort by z_index so higher values are drawn last (on top)
+        entities.sort(key=lambda e: e.components[core.Renderable].z_index)
+
+        for entity in entities:
             pos = entity.components[core.Position]
             rend = entity.components[core.Renderable]
             
