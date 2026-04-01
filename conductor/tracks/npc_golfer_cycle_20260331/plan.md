@@ -1,11 +1,11 @@
 # Track 03 Implementation Plan: NPC Golfer Cycle & Basic Economy
 
-## Phase 1: Economy & Spawning
+## Phase 1: Economy & Spawning [checkpoint: 0e86050]
 - [x] Task: Initialize Treasury (79cbc3d)
     - [ ] Add `Treasury` component to the `manager` entity in `main.py`.
 - [x] Task: Implement Golfer Spawner (cf7e1fd)
     - [ ] Create `src/systems/golfer_ai.py` with a simple spawner that creates a "G" entity.
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Economy & Spawning' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Economy & Spawning' (Protocol in workflow.md) (0e86050)
 
 ## Phase 2: Pro-Shop & Payment
 - [ ] Task: Identify Service Points
