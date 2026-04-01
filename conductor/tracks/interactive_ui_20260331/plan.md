@@ -3,7 +3,7 @@
 ## Phase 1: Layout & Sub-Consoles
 - [x] Task: Define Layout Constants (2155d6e)
     - [ ] Add constants for panel sizes and positions in `src/main.py`.
-- [ ] Task: Implement Sub-Console Rendering
+- [x] Task: Implement Sub-Console Rendering (6e3fa0b)
     - [ ] Refactor `src/systems/rendering.py` to draw to a viewport console instead of root.
     - [ ] Create a `UIRenderingSystem` to draw the Sidebar and Footer frames.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Layout & Sub-Consoles' (Protocol in workflow.md)
