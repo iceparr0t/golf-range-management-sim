@@ -15,7 +15,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Pro-Shop & Payment' (Protocol in workflow.md) (2465744)
 
 ## Phase 3: Hitting Loop & Departure
-- [ ] Task: Implement Hitting Session
+- [x] Task: Implement Hitting Session (6ead22a)
     - [ ] Add logic for golfers to find an empty `Hitting Bay` after paying and stay there for N ticks.
 - [ ] Task: Departure Logic
     - [ ] Once the session is complete, move the golfer to the map edge and destroy the entity.
