@@ -7,12 +7,12 @@
     - [ ] Create `src/systems/golfer_ai.py` with a simple spawner that creates a "G" entity.
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Economy & Spawning' (Protocol in workflow.md) (0e86050)
 
-## Phase 2: Pro-Shop & Payment
+## Phase 2: Pro-Shop & Payment [checkpoint: 2465744]
 - [x] Task: Identify Service Points (2a2d2b0)
     - [ ] Update `init_world` or spawner to ensure `Pro-Shop` zones are findable by NPCs.
 - [x] Task: Implement Payment Logic (66fe2a3)
     - [ ] Add logic to `GolferAISystem` to move to a Pro-Shop and increment the `Treasury`.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Pro-Shop & Payment' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Pro-Shop & Payment' (Protocol in workflow.md) (2465744)
 
 ## Phase 3: Hitting Loop & Departure
 - [ ] Task: Implement Hitting Session
