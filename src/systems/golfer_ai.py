@@ -58,28 +58,51 @@ class GolferAISystem:
             
             if golfer.state == core.GolferState.ENTERING:
                 self._handle_entering(world, entity)
-            # Other states (PAYING, HITTING, LEAVING) will be handled in subsequent tasks
+            elif golfer.state == core.GolferState.PAYING:
+                self._handle_paying(world, entity)
+            # HITTING and LEAVING will be handled in subsequent updates
 
     def _handle_entering(self, world: tcod.ecs.World, entity: tcod.ecs.Entity) -> None:
         """Direct newly entered golfers to a payment area."""
-        # Only assign task if they don't have one
         if core.Task in entity.components:
             return
 
-        # Find nearest payment area
         payment_areas = list(world.Q.all_of(tags=["payment_area"]))
         if not payment_areas:
             return
             
-        # For now, just pick the first one
         target = payment_areas[0]
         target_pos = target.components[core.Position]
         
         entity.components[core.Task] = core.Task(
             target_x=target_pos.x,
             target_y=target_pos.y,
-            reach=0 # Must stand on it to pay? Or adjacent? Spec says "at a Pro-Shop"
+            reach=0
         )
+
+    def _handle_paying(self, world: tcod.ecs.World, entity: tcod.ecs.Entity) -> None:
+        """Direct paid golfers to a hitting bay."""
+        if core.Task in entity.components:
+            return
+
+        # Find available Hitting Bays
+        bays = list(world.Q.all_of(components=[core.Position, core.Zone]).none_of(tags=["occupied"]))
+        hitting_bays = [b for b in bays if b.components[core.Zone].zone_type == core.ZoneType.HITTING_BAY]
+        
+        if not hitting_bays:
+            return
+            
+        # For now, just pick the first available bay
+        target = hitting_bays[0]
+        target_pos = target.components[core.Position]
+        
+        entity.components[core.Task] = core.Task(
+            target_x=target_pos.x,
+            target_y=target_pos.y,
+            reach=0
+        )
+        entity.components[core.Golfer].state = core.GolferState.HITTING
+        target.tags.add("occupied")
 
 class EconomySystem:
     """System responsible for processing financial transactions."""
@@ -90,22 +113,57 @@ class EconomySystem:
         Args:
             world: The TCOD ECS world.
         """
+        # Get treasury (guaranteed to exist on manager)
         manager = list(world.Q.all_of(tags=["manager"]))[0]
         treasury = manager.components[core.Treasury]
         
-        # Find all payment areas
         payment_areas = {}
         for area in world.Q.all_of(components=[core.Position], tags=["payment_area"]):
             pos = area.components[core.Position]
             payment_areas[(pos.x, pos.y)] = area
 
-        # Check for golfers at these areas who haven't paid yet
         for entity in world.Q.all_of(components=[core.Position, core.Golfer]).none_of(tags=["paid"]):
             pos = entity.components[core.Position]
             if (pos.x, pos.y) in payment_areas:
-                # Process payment
-                treasury.balance += 10 # 10 per bucket
+                treasury.balance += 10
                 entity.tags.add("paid")
                 entity.components[core.Golfer].state = core.GolferState.PAYING
-                # Task should be removed? Or AI system moves them to next state?
-                # Let's say AI system detects "paid" tag and moves to HITTING
+                if core.Task in entity.components:
+                    del entity.components[core.Task]
+
+class SessionSystem:
+    """System responsible for managing time-limited activities."""
+
+    def update(self, world: tcod.ecs.World) -> None:
+        """Process active session timers.
+
+        Args:
+            world: The TCOD ECS world.
+        """
+        for entity in world.Q.all_of(components=[core.Position, core.Golfer]):
+            golfer = entity.components[core.Golfer]
+            
+            if golfer.state == core.GolferState.HITTING:
+                # Initialize timer if it doesn't exist
+                if core.UsageTimer not in entity.components:
+                    entity.components[core.UsageTimer] = core.UsageTimer(remaining=100)
+                
+                # Check if they are at their target bay before ticking? 
+                # For now, simple countdown.
+                timer = entity.components[core.UsageTimer]
+                if timer.remaining > 0:
+                    entity.components[core.UsageTimer] = core.UsageTimer(remaining=timer.remaining - 1)
+                else:
+                    # Session complete
+                    golfer.state = core.GolferState.LEAVING
+                    if core.UsageTimer in entity.components:
+                        del entity.components[core.UsageTimer]
+                    
+                    # Release the bay
+                    pos = entity.components[core.Position]
+                    # Find the bay at this position and un-occupy it
+                    # (This is a simplified lookup)
+                    for bay in world.Q.all_of(components=[core.Position, core.Zone], tags=["occupied"]):
+                        if bay.components[core.Position] == pos:
+                            bay.tags.remove("occupied")
+                            break

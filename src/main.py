@@ -149,6 +149,7 @@ def main() -> None:
     golfer_spawn_system = golfer_ai.GolferSpawnSystem(interval=500)
     golfer_ai_system = golfer_ai.GolferAISystem()
     economy_system = golfer_ai.EconomySystem()
+    session_system = golfer_ai.SessionSystem()
     
     # Identify key entities
     cursor = list(world.Q.all_of(tags=["cursor"]))[0]
@@ -174,6 +175,7 @@ def main() -> None:
             construction_system.update(world)
             movement_system.update(world)
             economy_system.update(world)
+            session_system.update(world)
             rendering_system.update(world, root_console)
             
             # Display tick counter and treasury

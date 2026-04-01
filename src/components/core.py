@@ -47,6 +47,11 @@ class Golfer:
     """Component for entities that act as golfers in the simulation."""
     state: GolferState = GolferState.ENTERING
 
+@dataclass
+class UsageTimer:
+    """Component for tracking remaining time for a service (e.g., hitting balls)."""
+    remaining: int
+
 @dataclass(frozen=True)
 class Task:
     """Component for entities that have an active target to move towards."""
