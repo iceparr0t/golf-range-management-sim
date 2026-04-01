@@ -11,7 +11,7 @@
 ## Phase 2: Status Panel & Messaging
 - [x] Task: Implement Message Log (74e9375)
     - [ ] Create a system to store and display the last N events in the Footer.
-- [ ] Task: Display Global Stats
+- [x] Task: Display Global Stats (5e0fc06)
     - [ ] Move Treasury and Tick displays into the Sidebar panel with proper formatting.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Status Panel & Messaging' (Protocol in workflow.md)
 
