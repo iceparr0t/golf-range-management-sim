@@ -9,12 +9,12 @@
     - [ ] Implement the ability to set a "start" and "end" point for a rectangle and visualize it.
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Zone Data & Input' (Protocol in workflow.md) (9fa0799)
 
-## Phase 2: Construction Logic
+## Phase 2: Construction Logic [checkpoint: 8753201]
 - [x] Task: Implement Construction System (a4d6276)
     - [ ] Create `src/systems/construction.py` to increment progress on `BuildingSite` entities.
 - [x] Task: Task Spawner for Zones (3283173)
     - [ ] Create a system that converts a finished "Selection" into a `BuildingSite` entity with a `Task` attached.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Construction Logic' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Construction Logic' (Protocol in workflow.md) (8753201)
 
 ## Phase 3: Visual Feedback & Integration
 - [ ] Task: Update Rendering for Sites
