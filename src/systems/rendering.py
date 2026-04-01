@@ -18,11 +18,48 @@ class RenderingSystem:
             pos = entity.components[core.Position]
             rend = entity.components[core.Renderable]
             
-            # Bounds check
+            # Default values from the Renderable component
+            char = rend.char
+            color = rend.color
+
+            # Special logic for building sites and zones
+            if core.BuildingSite in entity.components:
+                site = entity.components[core.BuildingSite]
+                if site.is_complete:
+                    # Show zone type character
+                    if core.Zone in entity.components:
+                        zone_type = entity.components[core.Zone].zone_type
+                        if zone_type == core.ZoneType.HITTING_BAY:
+                            char = "H"
+                            color = (0, 200, 0) # Green
+                        elif zone_type == core.ZoneType.PRO_SHOP:
+                            char = "S"
+                            color = (200, 0, 200) # Magenta
+                        elif zone_type == core.ZoneType.DRIVING_RANGE:
+                            char = "D"
+                            color = (0, 150, 0) # Dark Green
+                        elif zone_type == core.ZoneType.MAINTENANCE:
+                            char = "M"
+                            color = (150, 150, 150) # Gray
+                else:
+                    # Show progress indicator
+                    percent = site.progress / site.effort
+                    if percent < 0.33:
+                        char = "."
+                    elif percent < 0.66:
+                        char = "+"
+                    else:
+                        char = "*"
+                    
+                    # Fade color from gray to bright
+                    intensity = int(100 + (155 * percent))
+                    color = (intensity, intensity, intensity)
+
+            # Bounds check and print
             if 0 <= pos.x < console.width and 0 <= pos.y < console.height:
                 console.print(
                     x=pos.x,
                     y=pos.y,
-                    string=rend.char,
-                    fg=rend.color
+                    string=char,
+                    fg=color
                 )
