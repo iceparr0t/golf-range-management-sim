@@ -17,6 +17,6 @@
 ## Phase 3: Hitting Loop & Departure
 - [x] Task: Implement Hitting Session (6ead22a)
     - [ ] Add logic for golfers to find an empty `Hitting Bay` after paying and stay there for N ticks.
-- [ ] Task: Departure Logic
+- [x] Task: Departure Logic (6ead22a)
     - [ ] Once the session is complete, move the golfer to the map edge and destroy the entity.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Hitting Loop & Departure' (Protocol in workflow.md)
