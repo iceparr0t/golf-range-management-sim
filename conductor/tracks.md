@@ -4,5 +4,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: Turf Systems and Hitting Zones**
+- [x] **Track: Turf Systems and Hitting Zones**
 *Link: [./tracks/turf_systems_20260401/](./tracks/turf_systems_20260401/)*
