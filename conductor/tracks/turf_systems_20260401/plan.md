@@ -34,4 +34,4 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 4: Visuals & Detail View' (Protocol in workflow.md) (cea94a8)
 
 ## Phase: Review Fixes
-- [x] Task: Apply review suggestions (5866f3d)
+- [x] Task: Apply review suggestions (6eb6708)
