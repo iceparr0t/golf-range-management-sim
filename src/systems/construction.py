@@ -32,10 +32,11 @@ class ConstructionSystem:
                 pos = worker.components[core.Position]
                 if pos.x == task.target_x and pos.y == task.target_y:
                     worker.components[core.Worker].state = core.WorkerState.BUSY
-                    # Tag the counter at this position as staffed
+                    # Tag the counter at this position OR adjacent (since worker stands behind)
                     for counter in world.Q.all_of(components=[core.Position, core.Counter]):
                         c_pos = counter.components[core.Position]
-                        if c_pos.x == pos.x and c_pos.y == pos.y:
+                        # Counter is at y+1 relative to worker standing behind it
+                        if c_pos.x == pos.x and c_pos.y == pos.y + 1:
                             counter.tags.add("staffed")
                             break
 

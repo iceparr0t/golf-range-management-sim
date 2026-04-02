@@ -31,6 +31,7 @@ def test_worker_assigned_to_counter():
     
     assert core.Task in worker.components
     assert worker.components[core.Task].target_x == 10
+    assert worker.components[core.Task].target_y == 9 # y-1
     assert core.CounterDuty in worker.components
     assert "assigned" in counter.tags
 
@@ -44,10 +45,10 @@ def test_counter_becomes_staffed():
     counter.components[core.Counter] = core.Counter()
     
     worker = world.new_entity()
-    worker.components[core.Position] = core.Position(x=10, y=10)
+    worker.components[core.Position] = core.Position(x=10, y=9) # behind counter
     worker.components[core.Worker] = core.Worker()
     worker.components[core.CounterDuty] = core.CounterDuty()
-    worker.components[core.Task] = core.Task(target_x=10, target_y=10, reach=0)
+    worker.components[core.Task] = core.Task(target_x=10, target_y=9, reach=0)
     
     system.update(world)
     assert "staffed" in counter.tags

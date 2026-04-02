@@ -52,16 +52,16 @@ def init_world() -> tcod.ecs.World:
     )
     cursor.tags.add("cursor")
     
-    # Create a pre-built Pro-Shop for testing (Enclosed 3x3 area with door)
+    # Create a pre-built Pro-Shop for testing (Enclosed 3x4 area with door and worker space)
     # Walls at 44 and 46
     for wx in [44, 46]:
-        for wy in range(24, 27):
+        for wy in range(23, 27):
             wall = world.new_entity()
             wall.components[core.Position] = core.Position(x=wx, y=wy)
             wall.components[core.Renderable] = core.Renderable(char="#", color=(255, 255, 255))
-    # Wall at 24 (Top)
+    # Wall at 23 (Top)
     wall = world.new_entity()
-    wall.components[core.Position] = core.Position(x=45, y=24)
+    wall.components[core.Position] = core.Position(x=45, y=23)
     wall.components[core.Renderable] = core.Renderable(char="#", color=(255, 255, 255))
     # Door at 26 (Bottom)
     door = world.new_entity()
@@ -69,15 +69,18 @@ def init_world() -> tcod.ecs.World:
     door.components[core.Renderable] = core.Renderable(char="+", color=(150, 75, 0))
     door.tags.add("door")
 
-    pro_shop = world.new_entity()
-    pro_shop.components[core.Position] = core.Position(x=45, y=25)
-    pro_shop.components[core.Zone] = core.Zone(zone_type=core.ZoneType.PRO_SHOP)
-    pro_shop.components[core.BuildingSite] = core.BuildingSite(progress=100, effort=100)
-    pro_shop.tags.add("payment_area")
-    
-    # Create a pre-built Counter for testing
+    # Pro-Shop Zone (Tiles 24, 25)
+    for wy in [24, 25]:
+        shop = world.new_entity()
+        shop.components[core.Position] = core.Position(x=45, y=wy)
+        shop.components[core.Zone] = core.Zone(zone_type=core.ZoneType.PRO_SHOP)
+        shop.components[core.BuildingSite] = core.BuildingSite(progress=100, effort=100)
+        shop.tags.add("payment_area")
+
+    # Create a pre-built Counter at (45, 25)
+    # Worker will stand at (45, 24)
     counter = world.new_entity()
-    counter.components[core.Position] = core.Position(x=45, y=25) # On same tile as shop
+    counter.components[core.Position] = core.Position(x=45, y=25)
     counter.components[core.Counter] = core.Counter()
     counter.components[core.Renderable] = core.Renderable(
         char="C", color=(200, 200, 0), z_index=5

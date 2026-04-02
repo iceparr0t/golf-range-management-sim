@@ -49,10 +49,11 @@ class TaskAssignmentSystem:
         # Prioritize staffing counters
         for worker, counter in zip(idle_workers, unstaffed_counters):
             target_pos = counter.components[core.Position]
+            # Stand behind the counter (y-1)
             worker.components[core.Task] = core.Task(
                 target_x=target_pos.x, 
-                target_y=target_pos.y,
-                reach=0 # Must stand directly on it for now
+                target_y=target_pos.y - 1,
+                reach=0
             )
             # Add CounterDuty component to mark the specific task type
             worker.components[core.CounterDuty] = core.CounterDuty()
