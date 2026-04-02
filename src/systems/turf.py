@@ -2,6 +2,7 @@
 
 import tcod.ecs
 from src.components import core
+from src import constants
 
 
 class TurfSystem:
@@ -46,18 +47,18 @@ class TurfSystem:
 
             if turf.turf_type == core.TurfType.GRASS:
                 if turf.state == core.TurfState.DIRT:
-                    self._spawn_task(world, pos, "task_seeding", 50)
+                    self._spawn_task(world, pos, "task_seeding", constants.EFFORT_SEEDING)
                 elif turf.state == core.TurfState.SPROUT:
                     # Growth logic: maybe spawn watering/mowing if enough time passed?
                     # For simplicity, let's say they always need watering in SPROUT
                     # until they hit MATURE.
-                    self._spawn_task(world, pos, "task_watering", 30)
+                    self._spawn_task(world, pos, "task_watering", constants.EFFORT_WATERING)
                 elif turf.state == core.TurfState.MATURE and turf.health < 50:
-                    self._spawn_task(world, pos, "task_mowing", 40)
+                    self._spawn_task(world, pos, "task_mowing", constants.EFFORT_MOWING)
             
             elif turf.turf_type == core.TurfType.MAT:
                 if turf.wear >= 100:
-                    self._spawn_task(world, pos, "task_mat_replacement", 100)
+                    self._spawn_task(world, pos, "task_mat_replacement", constants.EFFORT_MAT_REPLACEMENT)
 
     def _spawn_task(self, world: tcod.ecs.World, pos: core.Position, tag: str, effort: int) -> None:
         """Helper to create a maintenance task entity.
@@ -89,7 +90,7 @@ class TurfSystem:
                 continue
 
             turf.last_tick += 1
-            if turf.last_tick > 10:
+            if turf.last_tick > constants.TURF_GROWTH_TICKS:
                 turf.last_tick = 0
                 if turf.state == core.TurfState.DIRT:
                     turf.state = core.TurfState.SPROUT

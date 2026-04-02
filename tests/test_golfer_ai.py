@@ -65,8 +65,8 @@ class TestGolferAI(unittest.TestCase):
         session_system.update(world)
         self.assertNotIn(core.UsageTimer, golfer.components)
         
-        # 3. Arrive at bay
-        golfer.components[core.Position] = core.Position(x=20, y=20)
+        # 3. Arrive at bay (adjacent target is x-1)
+        golfer.components[core.Position] = core.Position(x=19, y=20)
         ai_system.update(world) # Should detect arrival and clear task
         self.assertNotIn(core.Task, golfer.components)
         

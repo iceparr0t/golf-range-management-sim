@@ -31,9 +31,11 @@ def test_turf_wear_accumulation():
     tile.components[core.Turf] = core.Turf(turf_type=core.TurfType.GRASS, state=core.TurfState.MATURE, health=100)
     
     golfer = world.new_entity()
-    golfer.components[core.Position] = core.Position(x=10, y=10)
+    golfer.components[core.Position] = core.Position(x=9, y=10)
     golfer.components[core.Golfer] = core.Golfer(state=core.GolferState.HITTING)
     golfer.components[core.UsageTimer] = core.UsageTimer(remaining=10)
+    # Link golfer to tile via relation
+    golfer.relation_tag[core.UsageTimer] = tile
     
     system.update(world)
     assert tile.components[core.Turf].health < 100
@@ -48,9 +50,11 @@ def test_mat_wear_accumulation():
     tile.components[core.Turf] = core.Turf(turf_type=core.TurfType.MAT, state=core.TurfState.MATURE, wear=0)
     
     golfer = world.new_entity()
-    golfer.components[core.Position] = core.Position(x=10, y=10)
+    golfer.components[core.Position] = core.Position(x=9, y=10)
     golfer.components[core.Golfer] = core.Golfer(state=core.GolferState.HITTING)
     golfer.components[core.UsageTimer] = core.UsageTimer(remaining=10)
+    # Link golfer to tile via relation
+    golfer.relation_tag[core.UsageTimer] = tile
     
     system.update(world)
     assert tile.components[core.Turf].wear > 0
