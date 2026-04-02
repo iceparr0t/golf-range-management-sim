@@ -1,13 +1,13 @@
 # Track Implementation Plan: Pro Shop Construction & Systems
 
-## Phase 1: Structural Validation & Counter Object [checkpoint: TBD]
-- [ ] Task: Implement 'Counter' Component & Entity Template
+## Phase 1: Structural Validation & Counter Object [checkpoint: 825c394]
+- [x] Task: Implement 'Counter' Component & Entity Template (d6a1109)
     - [ ] Define `Counter` component in `src/components/core.py`.
     - [ ] Update `main.py` to allow building Counters (similar to how bays are built).
-- [ ] Task: Pro Shop Validation System
+- [x] Task: Pro Shop Validation System (d6a1109)
     - [ ] Create `src/systems/validation.py` to check for enclosure (walls) and counter presence in Pro Shop zones.
     - [ ] Add `Operational` tag to valid shops.
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Structural Validation & Counter Object' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Structural Validation & Counter Object' (Protocol in workflow.md) (00dc274)
 
 ## Phase 2: Staffing & Counter Duty [checkpoint: TBD]
 - [ ] Task: Implement 'CounterDuty' Task & AI
