@@ -271,6 +271,7 @@ def main() -> None:
     session_system = golfer_ai.SessionSystem()
     turf_system = turf.TurfSystem()
     validation_system = validation.ProShopValidationSystem()
+    floating_indicator_system = rendering.FloatingIndicatorSystem()
     logging_system = logging.LoggingSystem()
     
     # Identify key entities
@@ -300,6 +301,7 @@ def main() -> None:
             construction_system.update(world)
             turf_system.update(world)
             validation_system.update(world)
+            floating_indicator_system.update(world)
             movement_system.update(world)
             economy_system.update(world)
             session_system.update(world)

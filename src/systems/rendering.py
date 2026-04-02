@@ -262,3 +262,19 @@ class UIRenderingSystem:
                     fg=(200, 200, 200)
                 )
                 y_offset += 1
+
+
+class FloatingIndicatorSystem:
+    """System responsible for aging and removing floating visual indicators."""
+
+    def update(self, world: tcod.ecs.World) -> None:
+        """Process all floating indicators.
+
+        Args:
+            world: The TCOD ECS world.
+        """
+        for entity in world.Q.all_of(components=[core.FloatingIndicator]):
+            indicator = entity.components[core.FloatingIndicator]
+            indicator.duration -= 1
+            if indicator.duration <= 0:
+                entity.tags.add("destroyed")

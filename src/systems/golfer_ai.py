@@ -258,6 +258,12 @@ class EconomySystem:
                 entity.tags.add("paid")
                 entity.components[core.Golfer].state = core.GolferState.PAYING
                 
+                # Spawn Floating Indicator above counter
+                indicator = world.new_entity()
+                indicator.components[core.Position] = core.Position(x=target_counter.components[core.Position].x, y=target_counter.components[core.Position].y)
+                indicator.components[core.Renderable] = core.Renderable(char="+", color=(0, 255, 0), z_index=15)
+                indicator.components[core.FloatingIndicator] = core.FloatingIndicator(duration=30) # 30 ticks
+                
                 # Log transaction
                 if core.MessageLog in manager.components:
                     manager.components[core.MessageLog].messages.append(

@@ -118,6 +118,12 @@ class TransactionType(Enum):
 
 
 @dataclass
+class FloatingIndicator:
+    """Component for short-lived visual glyphs above entities/positions."""
+    duration: int # ticks remaining
+
+
+@dataclass
 class PendingTransaction:
     """Component tagging an entity waiting to process a transaction."""
     transaction_type: TransactionType = TransactionType.BALLS

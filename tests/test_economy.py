@@ -113,6 +113,11 @@ class TestEconomy(unittest.TestCase):
         system.update(world)
         self.assertIn("paid", golfer.tags)
         self.assertEqual(manager.components[core.Treasury].balance, 50)
+        
+        # Check for Floating Indicator
+        indicators = list(world.Q.all_of(components=[core.FloatingIndicator, core.Position]))
+        self.assertEqual(len(indicators), 1)
+        self.assertEqual(indicators[0].components[core.Renderable].char, "+")
 
 if __name__ == '__main__':
     unittest.main()
