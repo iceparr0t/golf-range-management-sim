@@ -26,9 +26,9 @@
     - [ ] Ensure the "Hitting" state targets the adjacent tile correctly.
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Golfer Interaction: Selection & Positioning' (Protocol in workflow.md) (6cca1e9)
 
-## Phase 4: Visuals & Detail View [checkpoint: TBD]
-- [ ] Task: Update Rendering System for Turf
+## Phase 4: Visuals & Detail View [checkpoint: 3110f22]
+- [x] Task: Update Rendering System for Turf (4fc5d8d)
     - [ ] Add glyphs ('.', ',', '"', '#') and colors for different turf types and growth stages in `src/systems/rendering.py`.
-- [ ] Task: Detail Panel: Turf Info
+- [x] Task: Detail Panel: Turf Info (cea94a8)
     - [ ] Update the sidebar to display turf state, health, and wear when the cursor is over a turf tile.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Visuals & Detail View' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 4: Visuals & Detail View' (Protocol in workflow.md) (cea94a8)
