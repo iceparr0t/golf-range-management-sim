@@ -56,5 +56,44 @@ class TestEconomy(unittest.TestCase):
         
         self.assertGreater(len(pro_shops), 0, "No payment areas found after completion")
 
+    def test_premium_transaction_requires_staff(self):
+        """Verify that premium items require a staffed counter."""
+        world = tcod.ecs.World()
+        from src.systems.golfer_ai import EconomySystem
+        # Setup manager/treasury
+        manager = world.new_entity()
+        manager.tags.add("manager")
+        manager.components[core.Treasury] = core.Treasury(balance=0)
+        manager.components[core.MessageLog] = core.MessageLog(messages=[])
+        
+        # Operational Shop
+        shop = world.new_entity()
+        shop.components[core.Position] = core.Position(x=10, y=10)
+        shop.tags.add("payment_area")
+        shop.tags.add("operational")
+        
+        counter = world.new_entity()
+        counter.components[core.Position] = core.Position(x=10, y=10)
+        counter.components[core.Counter] = core.Counter()
+        
+        # Golfer with PREMIUM transaction
+        golfer = world.new_entity()
+        golfer.components[core.Position] = core.Position(x=10, y=10)
+        golfer.components[core.Golfer] = core.Golfer(state=core.GolferState.PAYING)
+        golfer.components[core.PendingTransaction] = core.PendingTransaction(transaction_type=core.TransactionType.PREMIUM)
+        
+        system = EconomySystem()
+        
+        # 1. Update without staff (should NOT pay)
+        system.update(world)
+        self.assertNotIn("paid", golfer.tags)
+        self.assertEqual(manager.components[core.Treasury].balance, 0)
+        
+        # 2. Add staff
+        counter.tags.add("staffed")
+        system.update(world)
+        self.assertIn("paid", golfer.tags)
+        self.assertEqual(manager.components[core.Treasury].balance, 50)
+
 if __name__ == '__main__':
     unittest.main()

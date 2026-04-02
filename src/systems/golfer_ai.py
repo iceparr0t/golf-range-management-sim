@@ -200,9 +200,38 @@ class EconomySystem:
         for entity in world.Q.all_of(components=[core.Position, core.Golfer]).none_of(tags=["paid", "destroyed"]):
             pos = entity.components[core.Position]
             if (pos.x, pos.y) in payment_areas:
-                treasury.balance += 10
+                area = payment_areas[(pos.x, pos.y)]
+                
+                # Check for staff if it's a PREMIUM transaction
+                # (For now, assume BALLS unless otherwise specified)
+                trans_type = core.TransactionType.BALLS
+                if core.PendingTransaction in entity.components:
+                    trans_type = entity.components[core.PendingTransaction].transaction_type
+                
+                if trans_type == core.TransactionType.PREMIUM:
+                    # Look for STAFFED counter in this shop
+                    is_staffed = False
+                    # A counter is staffed if ANY counter in the shop zone has 'staffed' tag
+                    # (Loose check: ANY staffed counter in world for now, or adjacent)
+                    for counter in world.Q.all_of(components=[core.Position, core.Counter], tags=["staffed"]):
+                        # Adjacent or same zone?
+                        is_staffed = True # Temp loose
+                        break
+                    
+                    if not is_staffed:
+                        continue # Wait for staff
+
+                # Process Payment
+                amount = 15 if trans_type == core.TransactionType.BALLS else 50
+                treasury.balance += amount
                 entity.tags.add("paid")
                 entity.components[core.Golfer].state = core.GolferState.PAYING
+                
+                # Log transaction (using temporary lexicon)
+                if core.MessageLog in manager.components:
+                    manager.components[core.MessageLog].messages.append(
+                        f"Golfer paid ${amount} for {trans_type.name.lower()}."
+                    )
                 if core.Task in entity.components:
                     del entity.components[core.Task]
 

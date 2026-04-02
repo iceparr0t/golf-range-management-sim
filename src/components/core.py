@@ -111,6 +111,18 @@ class MessageLog:
     messages: List[str]
 
 
+class TransactionType(Enum):
+    """Enum representing types of Pro Shop transactions."""
+    BALLS = auto()
+    PREMIUM = auto()
+
+
+@dataclass
+class PendingTransaction:
+    """Component tagging an entity waiting to process a transaction."""
+    transaction_type: TransactionType = TransactionType.BALLS
+
+
 @dataclass
 class CounterDuty:
     """Component tagging a task for a worker to staff a counter."""

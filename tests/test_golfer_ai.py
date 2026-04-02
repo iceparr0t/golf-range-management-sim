@@ -35,7 +35,7 @@ class TestGolferAI(unittest.TestCase):
         
         golfer.components[core.Position] = core.Position(x=10, y=10)
         economy_system.update(world)
-        self.assertEqual(manager.components[core.Treasury].balance, 10)
+        self.assertEqual(manager.components[core.Treasury].balance, 15)
         self.assertIn("paid", golfer.tags)
         self.assertNotIn(core.Task, golfer.components)
 
