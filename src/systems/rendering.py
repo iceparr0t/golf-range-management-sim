@@ -2,6 +2,7 @@
 
 import tcod
 import tcod.ecs
+from typing import Tuple
 from src.components import core
 from src import constants
 
@@ -31,7 +32,10 @@ class RenderingSystem:
             color = rend.color
 
             # Special logic for building sites and zones
-            if core.BuildingSite in entity.components:
+            if core.Turf in entity.components:
+                char, color = self._get_turf_render_data(entity.components[core.Turf])
+            
+            elif core.BuildingSite in entity.components:
                 site = entity.components[core.BuildingSite]
                 if site.is_complete:
                     # Show zone type character
@@ -71,6 +75,28 @@ class RenderingSystem:
                     string=char,
                     fg=color
                 )
+
+    def _get_turf_render_data(self, turf: core.Turf) -> Tuple[str, Tuple[int, int, int]]:
+        """Determine the visual glyph and color for a turf tile.
+
+        Args:
+            turf: The Turf component.
+
+        Returns:
+            A tuple of (character, color).
+        """
+        if turf.turf_type == core.TurfType.MAT:
+            return "#", (100, 100, 100) # Gray
+        
+        # Grass growth stages
+        if turf.state == core.TurfState.DIRT:
+            return ".", (139, 69, 19) # Brown
+        elif turf.state == core.TurfState.SPROUT:
+            return ",", (144, 238, 144) # Light Green
+        else: # MATURE
+            # Fade color based on health
+            green = int(50 + (150 * (turf.health / 100)))
+            return "\"", (0, green, 0) # Dark Green
 
 
 class UIRenderingSystem:
