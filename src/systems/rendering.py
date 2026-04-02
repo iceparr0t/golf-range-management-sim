@@ -140,6 +140,15 @@ class UIRenderingSystem:
                 fg=(0, 255, 0)
             )
 
+        # Display Build Mode
+        turf_mode = manager.components.get(core.TurfType, core.TurfType.MAT)
+        root_console.print(
+            x=constants.VIEWPORT_WIDTH + 1,
+            y=6,
+            string=f"Build: {turf_mode.name} (T)",
+            fg=(255, 128, 0)
+        )
+
         # Display Selection Details
         selected_entities = list(world.Q.all_of(components=[core.Selected, core.Position]))
         if selected_entities:

@@ -87,7 +87,11 @@ def handle_cursor_movement(
     return core.Position(x=new_x, y=new_y)
 
 def create_building_sites(
-    world: tcod.ecs.World, start: core.Position, end: core.Position, zone_type: core.ZoneType
+    world: tcod.ecs.World, 
+    start: core.Position, 
+    end: core.Position, 
+    zone_type: core.ZoneType,
+    turf_type: Optional[core.TurfType] = None
 ) -> None:
     """Convert a rectangular area into individual building site entities.
 
@@ -96,6 +100,7 @@ def create_building_sites(
         start: Start position of rectangle.
         end: End position of rectangle.
         zone_type: The type of zone to create.
+        turf_type: Optional turf type to apply.
     """
     coords = core.get_rectangle_coords(start, end)
     
@@ -107,6 +112,10 @@ def create_building_sites(
         site.components[core.Renderable] = core.Renderable(
             char=".", color=(100, 100, 100), z_index=0
         )
+        if turf_type:
+            # For Grass, start at DIRT state. For MAT, start at MATURE.
+            state = core.TurfState.DIRT if turf_type == core.TurfType.GRASS else core.TurfState.MATURE
+            site.components[core.Turf] = core.Turf(turf_type=turf_type, state=state)
 
 def handle_selection_input(
     world: tcod.ecs.World, cursor: tcod.ecs.Entity, event: tcod.event.KeyDown
@@ -118,10 +127,18 @@ def handle_selection_input(
         cursor: The cursor entity.
         event: The key down event.
     """
+    manager = list(world.Q.all_of(tags=["manager"]))[0]
+    
+    # Toggle turf type with 'T'
+    if event.sym == tcod.event.KeySym.T:
+        current = manager.components.get(core.TurfType, core.TurfType.MAT)
+        next_type = core.TurfType.GRASS if current == core.TurfType.MAT else core.TurfType.MAT
+        manager.components[core.TurfType] = next_type
+        return
+
     if event.sym != tcod.event.KeySym.RETURN:
         return
 
-    manager = list(world.Q.all_of(tags=["manager"]))[0]
     cursor_pos = cursor.components[core.Position]
 
     if core.SelectionStart not in manager.components:
@@ -130,7 +147,8 @@ def handle_selection_input(
     else:
         # Finish selection
         start_pos = manager.components[core.SelectionStart].pos
-        create_building_sites(world, start_pos, cursor_pos, core.ZoneType.HITTING_BAY)
+        turf_type = manager.components.get(core.TurfType, core.TurfType.MAT)
+        create_building_sites(world, start_pos, cursor_pos, core.ZoneType.HITTING_BAY, turf_type)
         del manager.components[core.SelectionStart]
 
 def setup_tcod() -> tcod.tileset.Tileset:
