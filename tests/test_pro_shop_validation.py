@@ -45,32 +45,35 @@ def test_pro_shop_not_operational_without_walls():
     system.update(world)
     assert "operational" not in shop.tags
 
-def test_pro_shop_operational_with_door():
-    """Verify that a Pro Shop is operational when door is part of enclosure."""
+def test_pro_shop_multi_tile_validation():
+    """Verify that a multi-tile shop is operational if any tile has a counter."""
     world = tcod.ecs.World()
     system = ProShopValidationSystem()
     
-    # 1. Setup Pro Shop Zone at (10, 10)
-    shop = world.new_entity()
-    shop.components[core.Position] = core.Position(x=10, y=10)
-    shop.components[core.Zone] = core.Zone(zone_type=core.ZoneType.PRO_SHOP)
+    # 1. Setup Pro Shop Zone (2 tiles: (10,10) and (11,10))
+    shop1 = world.new_entity()
+    shop1.components[core.Position] = core.Position(x=10, y=10)
+    shop1.components[core.Zone] = core.Zone(zone_type=core.ZoneType.PRO_SHOP)
+    shop1.components[core.BuildingSite] = core.BuildingSite(progress=100, effort=100)
     
-    # 2. Setup Counter at (10, 10)
+    shop2 = world.new_entity()
+    shop2.components[core.Position] = core.Position(x=11, y=10)
+    shop2.components[core.Zone] = core.Zone(zone_type=core.ZoneType.PRO_SHOP)
+    shop2.components[core.BuildingSite] = core.BuildingSite(progress=100, effort=100)
+    
+    # 2. Add Counter to tile 1
     counter = world.new_entity()
     counter.components[core.Position] = core.Position(x=10, y=10)
     counter.components[core.Counter] = core.Counter()
+    counter.components[core.BuildingSite] = core.BuildingSite(progress=100, effort=100)
     
-    # 3. Setup Walls at 3 sides and Door at 1 side
-    for dx, dy in [(0, 1), (0, -1), (1, 0)]:
+    # 3. Add walls around both
+    for wx, wy in [(9,10), (10,9), (10,11), (11,9), (11,11), (12,10)]:
         wall = world.new_entity()
-        wall.components[core.Position] = core.Position(x=10+dx, y=10+dy)
-        wall.components[core.Renderable] = core.Renderable(char="#", color=(255, 255, 255))
-    
-    door = world.new_entity()
-    door.components[core.Position] = core.Position(x=9, y=10) # x-1
-    door.components[core.Renderable] = core.Renderable(char="+", color=(150, 75, 0))
-    door.tags.add("door")
-    
+        wall.components[core.Position] = core.Position(x=wx, y=wy)
+        wall.components[core.Renderable] = core.Renderable(char="#", color=(0,0,0))
+        
     # 4. Validate
     system.update(world)
-    assert "operational" in shop.tags
+    assert "operational" in shop1.tags
+    assert "operational" in shop2.tags

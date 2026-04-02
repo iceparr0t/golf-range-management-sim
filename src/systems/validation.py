@@ -29,21 +29,31 @@ class ProShopValidationSystem:
 
         # Map positions to Counter presence
         counters = set()
+        # Find all operational pro-shop tiles
+        shop_tiles = []
+        for entity in world.Q.all_of(components=[core.Position, core.Zone]):
+            if entity.components[core.Zone].zone_type == core.ZoneType.PRO_SHOP:
+                shop_tiles.append(entity)
+
+        # Map finished counters
+        finished_counters = set()
         for entity in world.Q.all_of(components=[core.Position, core.Counter]):
-            # Only finished counters?
             if core.BuildingSite in entity.components and not entity.components[core.BuildingSite].is_complete:
                 continue
             pos = entity.components[core.Position]
-            counters.add((pos.x, pos.y))
+            finished_counters.add((pos.x, pos.y))
+
+        # Check if ANY shop tile has a counter
+        has_counter = False
+        for tile in shop_tiles:
+            t_pos = tile.components[core.Position]
+            if (t_pos.x, t_pos.y) in finished_counters:
+                has_counter = True
+                break
 
         # Validate Pro Shop zones
-        # Group tiles by Zone ID if they exist, or just check each tile.
-        # Since we don't have Zone IDs yet, let's just check each tile's immediate neighbors.
-        for entity in world.Q.all_of(components=[core.Position, core.Zone]):
-            if entity.components[core.Zone].zone_type != core.ZoneType.PRO_SHOP:
-                continue
-            
-            # For now, if a tile has a BuildingSite that isn't finished, it's not operational
+        for entity in shop_tiles:
+            # If a tile has a BuildingSite that isn't finished, it's not operational
             if core.BuildingSite in entity.components and not entity.components[core.BuildingSite].is_complete:
                 if "operational" in entity.tags:
                     entity.tags.remove("operational")
@@ -51,15 +61,23 @@ class ProShopValidationSystem:
 
             pos = entity.components[core.Position]
             
-            # 1. Check for Counter at this position
-            has_counter = (pos.x, pos.y) in counters
-            
             # 2. Check for enclosure (Walls/Doors at all 4 cardinal directions)
+            # A tile is enclosed if all its cardinal neighbors are EITHER barriers OR other shop tiles.
             is_enclosed = True
             for dx, dy in [(0, 1), (0, -1), (1, 0), (-1, 0)]:
-                if (pos.x + dx, pos.y + dy) not in barriers:
-                    is_enclosed = False
-                    break
+                target_pos = (pos.x + dx, pos.y + dy)
+                if target_pos not in barriers:
+                    # Is the neighbor another pro-shop tile?
+                    neighbor_is_shop = False
+                    for other_tile in shop_tiles:
+                        o_pos = other_tile.components[core.Position]
+                        if o_pos.x == target_pos[0] and o_pos.y == target_pos[1]:
+                            neighbor_is_shop = True
+                            break
+                    
+                    if not neighbor_is_shop:
+                        is_enclosed = False
+                        break
             
             if has_counter and is_enclosed:
                 entity.tags.add("operational")

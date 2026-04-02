@@ -218,6 +218,13 @@ class UIRenderingSystem:
                     root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+2, string=f"Wear: {turf.wear}%", fg=(200, 200, 200))
                 y_offset += 4
 
+            # Display active tags
+            if entity.tags:
+                tags_str = ", ".join(list(entity.tags))
+                root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset, string=f"Tags:", fg=(150, 150, 150))
+                root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+1, string=f"{tags_str}", fg=(200, 200, 200))
+                y_offset += 3
+
         # Draw Footer border
         root_console.draw_frame(
             x=0,
