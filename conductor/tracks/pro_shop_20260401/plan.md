@@ -9,14 +9,14 @@
     - [ ] Add `Operational` tag to valid shops.
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Structural Validation & Counter Object' (Protocol in workflow.md) (00dc274)
 
-## Phase 2: Staffing & Counter Duty [checkpoint: TBD]
-- [ ] Task: Implement 'CounterDuty' Task & AI
+## Phase 2: Staffing & Counter Duty [checkpoint: cd17d23]
+- [x] Task: Implement 'CounterDuty' Task & AI (5b77f5f)
     - [ ] Define `CounterDuty` task in `src/components/core.py`.
     - [ ] Update `TaskAssignmentSystem` to handle assigning idle workers to counters.
-- [ ] Task: Counter-Worker Linkage
+- [x] Task: Counter-Worker Linkage (5b77f5f)
     - [ ] Implement relation logic to track which worker is at which counter.
     - [ ] Update `Operational` status to include a `Staffed` tag if a worker is present.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Staffing & Counter Duty' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Staffing & Counter Duty' (Protocol in workflow.md) (dbc9f8d)
 
 ## Phase 3: Transaction Logic & Categorization [checkpoint: TBD]
 - [ ] Task: Update Economy System for Premium Items
