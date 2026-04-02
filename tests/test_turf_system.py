@@ -4,8 +4,8 @@ import tcod.ecs
 from src.components import core
 from src.systems.turf import TurfSystem
 
-def test_grass_growth_cycle():
-    """Verify that Grass transitions through growth states."""
+def test_grass_no_automatic_growth():
+    """Verify that Grass does NOT transition states without worker tasks."""
     world = tcod.ecs.World()
     system = TurfSystem()
     
@@ -13,13 +13,12 @@ def test_grass_growth_cycle():
     tile.components[core.Position] = core.Position(x=10, y=10)
     tile.components[core.Turf] = core.Turf(turf_type=core.TurfType.GRASS, state=core.TurfState.DIRT)
     
-    for _ in range(11):
+    # Tick many times
+    for _ in range(100):
         system.update(world)
-    assert tile.components[core.Turf].state == core.TurfState.SPROUT
-    
-    for _ in range(11):
-        system.update(world)
-    assert tile.components[core.Turf].state == core.TurfState.MATURE
+        
+    # Should still be DIRT
+    assert tile.components[core.Turf].state == core.TurfState.DIRT
 
 def test_turf_wear_accumulation():
     """Verify that active hitting sessions cause wear on turf."""

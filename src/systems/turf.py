@@ -49,9 +49,6 @@ class TurfSystem:
                 if turf.state == core.TurfState.DIRT:
                     self._spawn_task(world, pos, "task_seeding", constants.EFFORT_SEEDING)
                 elif turf.state == core.TurfState.SPROUT:
-                    # Growth logic: maybe spawn watering/mowing if enough time passed?
-                    # For simplicity, let's say they always need watering in SPROUT
-                    # until they hit MATURE.
                     self._spawn_task(world, pos, "task_watering", constants.EFFORT_WATERING)
                 elif turf.state == core.TurfState.MATURE and turf.health < 50:
                     self._spawn_task(world, pos, "task_mowing", constants.EFFORT_MOWING)
@@ -75,27 +72,15 @@ class TurfSystem:
         task.tags.add(tag)
 
     def _handle_growth(self, world: tcod.ecs.World) -> None:
-        """Advance grass growth stages over time.
+        """Handle periodic health/wear degradation or tick-based logic.
+        (Note: State transitions are handled by task finalization).
 
         Args:
             world: The TCOD ECS world.
         """
-        for entity in world.Q.all_of(components=[core.Turf]):
-            turf = entity.components[core.Turf]
-            
-            if turf.turf_type != core.TurfType.GRASS:
-                continue
-                
-            if turf.state == core.TurfState.MATURE:
-                continue
-
-            turf.last_tick += 1
-            if turf.last_tick > constants.TURF_GROWTH_TICKS:
-                turf.last_tick = 0
-                if turf.state == core.TurfState.DIRT:
-                    turf.state = core.TurfState.SPROUT
-                elif turf.state == core.TurfState.SPROUT:
-                    turf.state = core.TurfState.MATURE
+        # Currently, grass doesn't 'grow' by itself; it requires worker tasks.
+        # We can use this for passive degradation if needed later.
+        pass
 
     def _handle_wear(self, world: tcod.ecs.World) -> None:
         """Apply wear to turf tiles that are being used by golfers.

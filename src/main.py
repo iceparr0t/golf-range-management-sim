@@ -11,6 +11,7 @@ from src.systems import construction
 from src.systems import task_assignment
 from src.systems import golfer_ai
 from src.systems import logging
+from src.systems import turf
 from src import constants
 
 def init_world() -> tcod.ecs.World:
@@ -177,6 +178,7 @@ def main() -> None:
     golfer_ai_system = golfer_ai.GolferAISystem()
     economy_system = golfer_ai.EconomySystem()
     session_system = golfer_ai.SessionSystem()
+    turf_system = turf.TurfSystem()
     logging_system = logging.LoggingSystem()
     
     # Identify key entities
@@ -204,6 +206,7 @@ def main() -> None:
             golfer_ai_system.update(world)
             task_assignment_system.update(world)
             construction_system.update(world)
+            turf_system.update(world)
             movement_system.update(world)
             economy_system.update(world)
             session_system.update(world)
