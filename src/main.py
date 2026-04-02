@@ -182,12 +182,16 @@ def handle_selection_input(
     
     # Toggle build modes
     if event.sym == tcod.event.KeySym.T:
-        current = manager.components.get(BuildMode, BuildMode.HITTING_BAY_MAT)
-        if current == BuildMode.HITTING_BAY_MAT:
+        current_mode = manager.components.get(BuildMode, BuildMode.HITTING_BAY_MAT)
+        if current_mode == BuildMode.HITTING_BAY_MAT:
             next_mode = BuildMode.HITTING_BAY_GRASS
+            next_turf = core.TurfType.GRASS
         else:
             next_mode = BuildMode.HITTING_BAY_MAT
+            next_turf = core.TurfType.MAT
+        
         manager.components[BuildMode] = next_mode
+        manager.components[core.TurfType] = next_turf
         return
 
     if event.sym == tcod.event.KeySym.C:

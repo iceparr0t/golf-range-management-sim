@@ -141,18 +141,14 @@ class UIRenderingSystem:
             )
 
         # Display Build Mode
-        # We need to import main here or move BuildMode to core
-        # For now let's just get it and hope it's in manager components
-        # Actually, main is already imported in many places, but to avoid circular
-        # let's just assume we can get the string/name
-        build_mode = manager.components.get(any, None) # Placeholder for finding the right way
-        # Better: let's just use the fact that it's an enum and we can get its name
-        # I'll check all components for one that looks like BuildMode
+        # I'll look for both BuildMode and TurfType if they exist
         mode_str = "HITTING_BAY_MAT"
         for comp_type, comp_val in manager.components.items():
             if comp_type.__name__ == "BuildMode":
                 mode_str = comp_val.name
                 break
+        
+        turf_type = manager.components.get(core.TurfType, core.TurfType.MAT)
         
         root_console.print(
             x=constants.VIEWPORT_WIDTH + 1,
@@ -163,6 +159,12 @@ class UIRenderingSystem:
         root_console.print(
             x=constants.VIEWPORT_WIDTH + 1,
             y=7,
+            string=f"Turf: {turf_type.name}",
+            fg=(0, 200, 255)
+        )
+        root_console.print(
+            x=constants.VIEWPORT_WIDTH + 1,
+            y=8,
             string="(T)urf (C)ounter",
             fg=(150, 150, 150)
         )
