@@ -32,3 +32,6 @@
 - [x] Task: Detail Panel: Turf Info (cea94a8)
     - [ ] Update the sidebar to display turf state, health, and wear when the cursor is over a turf tile.
 - [x] Task: Conductor - User Manual Verification 'Phase 4: Visuals & Detail View' (Protocol in workflow.md) (cea94a8)
+
+## Phase: Review Fixes
+- [x] Task: Apply review suggestions (5866f3d)
