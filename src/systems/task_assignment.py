@@ -22,12 +22,47 @@ class TaskAssignmentSystem:
 
         # 2. Find all incomplete, unassigned tasks (BuildingSites)
         unassigned_tasks = []
-        # Find sites/tasks with a BuildingSite component that aren't assigned
         for entity in world.Q.all_of(components=[core.Position, core.BuildingSite]).none_of(tags=["assigned"]):
             if not entity.components[core.BuildingSite].is_complete:
                 unassigned_tasks.append(entity)
 
-        # 3. Pair them up
+        # 3. Find unstaffed counters in operational shops
+        unstaffed_counters = []
+        for counter in world.Q.all_of(components=[core.Position, core.Counter]).none_of(tags=["assigned"]):
+            # Check if this counter is on an operational pro-shop tile
+            pos = counter.components[core.Position]
+            # Since we don't have Zone IDs, let's just check if the counter's position has an 'operational' tag
+            # (which we added to shop tiles in the same spot)
+            is_operational = False
+            for shop_tile in world.Q.all_of(components=[core.Position, core.Zone], tags=["operational"]):
+                s_pos = shop_tile.components[core.Position]
+                if s_pos.x == pos.x and s_pos.y == pos.y:
+                    is_operational = True
+                    break
+            
+            if is_operational:
+                # Is it already finished building?
+                if core.BuildingSite not in counter.components or counter.components[core.BuildingSite].is_complete:
+                    unstaffed_counters.append(counter)
+
+        # 4. Pair them up
+        # Prioritize staffing counters
+        for worker, counter in zip(idle_workers, unstaffed_counters):
+            target_pos = counter.components[core.Position]
+            worker.components[core.Task] = core.Task(
+                target_x=target_pos.x, 
+                target_y=target_pos.y,
+                reach=0 # Must stand directly on it for now
+            )
+            # Add CounterDuty component to mark the specific task type
+            worker.components[core.CounterDuty] = core.CounterDuty()
+            counter.tags.add("assigned")
+            worker.components[core.Worker].state = core.WorkerState.MOVING
+            
+            # Remove this worker from idle list
+            idle_workers.remove(worker)
+
+        # Pair remaining idle workers with building sites
         for worker, entity in zip(idle_workers, unassigned_tasks):
             target_pos = entity.components[core.Position]
             worker.components[core.Task] = core.Task(

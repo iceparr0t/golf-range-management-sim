@@ -112,6 +112,11 @@ class MessageLog:
 
 
 @dataclass
+class CounterDuty:
+    """Component tagging a task for a worker to staff a counter."""
+
+
+@dataclass
 class Counter:
     """Component for counter objects within a Pro Shop."""
 

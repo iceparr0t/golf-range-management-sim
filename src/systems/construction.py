@@ -7,7 +7,7 @@ class ConstructionSystem:
     """System responsible for incrementing progress on BuildingSite entities."""
 
     def update(self, world: tcod.ecs.World) -> None:
-        """Update progress for all building sites with workers present.
+        """Update progress for all building sites and handle CounterDuty.
 
         Args:
             world: The TCOD ECS world containing entities to update.
@@ -19,7 +19,27 @@ class ConstructionSystem:
                 task = worker.components[core.Task]
                 site_workers[(task.target_x, task.target_y)] = worker
 
-        # Check each building site
+        # 1. Handle CounterDuty (Staffing)
+        # Clear 'staffed' tags first
+        for counter in world.Q.all_of(components=[core.Counter]):
+            if "staffed" in counter.tags:
+                counter.tags.remove("staffed")
+
+        for worker in world.Q.all_of(components=[core.Worker, core.CounterDuty, core.Position]):
+            # If they have arrived at their task position
+            if core.Task in worker.components:
+                task = worker.components[core.Task]
+                pos = worker.components[core.Position]
+                if pos.x == task.target_x and pos.y == task.target_y:
+                    worker.components[core.Worker].state = core.WorkerState.BUSY
+                    # Tag the counter at this position as staffed
+                    for counter in world.Q.all_of(components=[core.Position, core.Counter]):
+                        c_pos = counter.components[core.Position]
+                        if c_pos.x == pos.x and c_pos.y == pos.y:
+                            counter.tags.add("staffed")
+                            break
+
+        # 2. Check each building site
         for site in world.Q.all_of(components=[core.Position, core.BuildingSite]):
             if site.components[core.BuildingSite].is_complete:
                 continue
