@@ -26,12 +26,12 @@
     - [ ] Update `LoggingSystem` or transaction logic to use golf-thematic lexicon.
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Transaction Logic & Categorization' (Protocol in workflow.md) (20c7a76)
 
-## Phase 4: Recruitment (Hiring) System [checkpoint: TBD]
-- [ ] Task: UI Integration for Hiring
+## Phase 4: Recruitment (Hiring) System [checkpoint: 43941b5]
+- [x] Task: UI Integration for Hiring (4ae0513)
     - [ ] Add "Hire Staff (H)" hotkey/indicator to the Sidebar.
-- [ ] Task: Worker Spawning & Economic Cost
+- [x] Task: Worker Spawning & Economic Cost (5d6ee5a)
     - [ ] Implement `RecruitmentSystem` to deduct funds and spawn a new `Worker` at the map entrance.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Recruitment (Hiring) System' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 4: Recruitment (Hiring) System' (Protocol in workflow.md) (70b5ed2)
 
 ## Phase 5: Visual Feedback & Indicators [checkpoint: TBD]
 - [ ] Task: Floating Currency Indicators
