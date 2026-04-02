@@ -18,13 +18,13 @@
     - [ ] Ensure workers "repair" or "advance" the turf state upon completion.
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Maintenance & Task Spawning' (Protocol in workflow.md) (1e1b728)
 
-## Phase 3: Golfer Interaction: Selection & Positioning [checkpoint: TBD]
-- [ ] Task: Refine Golfer Hitting Tile Selection
+## Phase 3: Golfer Interaction: Selection & Positioning [checkpoint: 6cca1e9]
+- [x] Task: Refine Golfer Hitting Tile Selection (dc118ec)
     - [ ] Update `src/systems/golfer_ai.py` to filter hitting tiles in a zone by `health` and `wear` (choosing the "best" one).
-- [ ] Task: Implement Adjacent Hitting Position
+- [x] Task: Implement Adjacent Hitting Position (845f93f)
     - [ ] Update golfer AI to move to an **adjacent** tile of the chosen hitting target.
     - [ ] Ensure the "Hitting" state targets the adjacent tile correctly.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Golfer Interaction: Selection & Positioning' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Golfer Interaction: Selection & Positioning' (Protocol in workflow.md) (6cca1e9)
 
 ## Phase 4: Visuals & Detail View [checkpoint: TBD]
 - [ ] Task: Update Rendering System for Turf
