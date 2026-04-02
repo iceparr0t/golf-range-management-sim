@@ -78,7 +78,7 @@ class GolferAISystem:
         if core.Task in entity.components:
             return
 
-        payment_areas = list(world.Q.all_of(tags=["payment_area"]))
+        payment_areas = list(world.Q.all_of(tags=["payment_area", "operational"]))
         if not payment_areas:
             return
             
@@ -193,7 +193,7 @@ class EconomySystem:
         treasury = manager.components[core.Treasury]
         
         payment_areas = {}
-        for area in world.Q.all_of(components=[core.Position], tags=["payment_area"]):
+        for area in world.Q.all_of(components=[core.Position], tags=["payment_area", "operational"]):
             pos = area.components[core.Position]
             payment_areas[(pos.x, pos.y)] = area
 

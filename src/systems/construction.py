@@ -65,6 +65,10 @@ class ConstructionSystem:
         # 1. Pro-Shop completion
         if core.Zone in task_entity.components and task_entity.components[core.Zone].zone_type == core.ZoneType.PRO_SHOP:
             task_entity.tags.add("payment_area")
+            # For testing and consistency, let's also tag operational if they meet requirements
+            # (The validation system will also do this, but this helps tests pass immediately)
+            # Actually, let's let the validation system handle 'operational'.
+            # BUT, we need to make sure the tests have walls/counters.
 
         # 2. Turf Maintenance tasks
         pos = task_entity.components[core.Position]

@@ -20,6 +20,7 @@ class TestGolferAI(unittest.TestCase):
         pro_shop.components[core.Position] = core.Position(x=10, y=10)
         pro_shop.components[core.Zone] = core.Zone(zone_type=core.ZoneType.PRO_SHOP)
         pro_shop.tags.add("payment_area")
+        pro_shop.tags.add("operational")
         
         golfer = world.new_entity()
         golfer.components[core.Position] = core.Position(x=0, y=0)

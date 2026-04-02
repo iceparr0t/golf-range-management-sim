@@ -111,6 +111,11 @@ class MessageLog:
     messages: List[str]
 
 
+@dataclass
+class Counter:
+    """Component for counter objects within a Pro Shop."""
+
+
 class Selected:
     """Tag component for entities currently selected by the player."""
 

@@ -1,5 +1,6 @@
 """Main entry point for the Golf Range Management Sim."""
 
+from enum import Enum, auto
 from typing import Optional, List, Tuple
 import tcod
 import tcod.ecs
@@ -12,7 +13,14 @@ from src.systems import task_assignment
 from src.systems import golfer_ai
 from src.systems import logging
 from src.systems import turf
+from src.systems import validation
 from src import constants
+
+class BuildMode(Enum):
+    """Enum representing current building mode."""
+    HITTING_BAY_MAT = auto()
+    HITTING_BAY_GRASS = auto()
+    COUNTER = auto()
 
 def init_world() -> tcod.ecs.World:
     """Initialize the ECS world and populate it with starting entities.
@@ -44,12 +52,36 @@ def init_world() -> tcod.ecs.World:
     )
     cursor.tags.add("cursor")
     
-    # Create a pre-built Pro-Shop for testing
+    # Create a pre-built Pro-Shop for testing (Enclosed 3x3 area with door)
+    # Walls at 44 and 46
+    for wx in [44, 46]:
+        for wy in range(24, 27):
+            wall = world.new_entity()
+            wall.components[core.Position] = core.Position(x=wx, y=wy)
+            wall.components[core.Renderable] = core.Renderable(char="#", color=(255, 255, 255))
+    # Wall at 24 (Top)
+    wall = world.new_entity()
+    wall.components[core.Position] = core.Position(x=45, y=24)
+    wall.components[core.Renderable] = core.Renderable(char="#", color=(255, 255, 255))
+    # Door at 26 (Bottom)
+    door = world.new_entity()
+    door.components[core.Position] = core.Position(x=45, y=26)
+    door.components[core.Renderable] = core.Renderable(char="+", color=(150, 75, 0))
+    door.tags.add("door")
+
     pro_shop = world.new_entity()
     pro_shop.components[core.Position] = core.Position(x=45, y=25)
     pro_shop.components[core.Zone] = core.Zone(zone_type=core.ZoneType.PRO_SHOP)
     pro_shop.components[core.BuildingSite] = core.BuildingSite(progress=100, effort=100)
     pro_shop.tags.add("payment_area")
+    
+    # Create a pre-built Counter for testing
+    counter = world.new_entity()
+    counter.components[core.Position] = core.Position(x=45, y=25) # On same tile as shop
+    counter.components[core.Counter] = core.Counter()
+    counter.components[core.Renderable] = core.Renderable(
+        char="C", color=(200, 200, 0), z_index=5
+    )
     
     # Create a pre-built Hitting Bay for testing
     hitting_bay = world.new_entity()
@@ -118,6 +150,24 @@ def create_building_sites(
             state = core.TurfState.DIRT if turf_type == core.TurfType.GRASS else core.TurfState.MATURE
             site.components[core.Turf] = core.Turf(turf_type=turf_type, state=state)
 
+def create_counter_sites(world: tcod.ecs.World, start: core.Position, end: core.Position) -> None:
+    """Create counter building sites in a rectangular area.
+
+    Args:
+        world: The ECS world.
+        start: Start position.
+        end: End position.
+    """
+    coords = core.get_rectangle_coords(start, end)
+    for x, y in coords:
+        site = world.new_entity()
+        site.components[core.Position] = core.Position(x=x, y=y)
+        site.components[core.Counter] = core.Counter()
+        site.components[core.BuildingSite] = core.BuildingSite(progress=0, effort=50)
+        site.components[core.Renderable] = core.Renderable(
+            char="c", color=(150, 150, 0), z_index=5
+        )
+
 def handle_selection_input(
     world: tcod.ecs.World, cursor: tcod.ecs.Entity, event: tcod.event.KeyDown
 ) -> None:
@@ -130,11 +180,18 @@ def handle_selection_input(
     """
     manager = list(world.Q.all_of(tags=["manager"]))[0]
     
-    # Toggle turf type with 'T'
+    # Toggle build modes
     if event.sym == tcod.event.KeySym.T:
-        current = manager.components.get(core.TurfType, core.TurfType.MAT)
-        next_type = core.TurfType.GRASS if current == core.TurfType.MAT else core.TurfType.MAT
-        manager.components[core.TurfType] = next_type
+        current = manager.components.get(BuildMode, BuildMode.HITTING_BAY_MAT)
+        if current == BuildMode.HITTING_BAY_MAT:
+            next_mode = BuildMode.HITTING_BAY_GRASS
+        else:
+            next_mode = BuildMode.HITTING_BAY_MAT
+        manager.components[BuildMode] = next_mode
+        return
+
+    if event.sym == tcod.event.KeySym.C:
+        manager.components[BuildMode] = BuildMode.COUNTER
         return
 
     if event.sym != tcod.event.KeySym.RETURN:
@@ -148,8 +205,14 @@ def handle_selection_input(
     else:
         # Finish selection
         start_pos = manager.components[core.SelectionStart].pos
-        turf_type = manager.components.get(core.TurfType, core.TurfType.MAT)
-        create_building_sites(world, start_pos, cursor_pos, core.ZoneType.HITTING_BAY, turf_type)
+        build_mode = manager.components.get(BuildMode, BuildMode.HITTING_BAY_MAT)
+        
+        if build_mode == BuildMode.COUNTER:
+            create_counter_sites(world, start_pos, cursor_pos)
+        else:
+            turf_type = core.TurfType.MAT if build_mode == BuildMode.HITTING_BAY_MAT else core.TurfType.GRASS
+            create_building_sites(world, start_pos, cursor_pos, core.ZoneType.HITTING_BAY, turf_type)
+            
         del manager.components[core.SelectionStart]
 
 def setup_tcod() -> tcod.tileset.Tileset:
@@ -179,6 +242,7 @@ def main() -> None:
     economy_system = golfer_ai.EconomySystem()
     session_system = golfer_ai.SessionSystem()
     turf_system = turf.TurfSystem()
+    validation_system = validation.ProShopValidationSystem()
     logging_system = logging.LoggingSystem()
     
     # Identify key entities
@@ -207,6 +271,7 @@ def main() -> None:
             task_assignment_system.update(world)
             construction_system.update(world)
             turf_system.update(world)
+            validation_system.update(world)
             movement_system.update(world)
             economy_system.update(world)
             session_system.update(world)
