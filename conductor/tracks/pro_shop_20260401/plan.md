@@ -18,13 +18,13 @@
     - [ ] Update `Operational` status to include a `Staffed` tag if a worker is present.
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Staffing & Counter Duty' (Protocol in workflow.md) (dbc9f8d)
 
-## Phase 3: Transaction Logic & Categorization [checkpoint: TBD]
-- [ ] Task: Update Economy System for Premium Items
+## Phase 3: Transaction Logic & Categorization [checkpoint: e47df16]
+- [x] Task: Update Economy System for Premium Items (20c7a76)
     - [ ] Modify `EconomySystem` to distinguish between `BALLS` and `PREMIUM` transactions.
     - [ ] Implement staff check for `PREMIUM` sales.
-- [ ] Task: Thematic Message Logging
+- [x] Task: Thematic Message Logging (20c7a76)
     - [ ] Update `LoggingSystem` or transaction logic to use golf-thematic lexicon.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Transaction Logic & Categorization' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Transaction Logic & Categorization' (Protocol in workflow.md) (20c7a76)
 
 ## Phase 4: Recruitment (Hiring) System [checkpoint: TBD]
 - [ ] Task: UI Integration for Hiring
