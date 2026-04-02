@@ -1,0 +1,8 @@
+{
+  "track_id": "turf_systems_20260401",
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-04-01T15:10:00Z",
+  "updated_at": "2026-04-01T15:10:00Z",
+  "description": "Implement a dynamic turf system with growth lifecycles (Natural Grass) and simplified synthetic mats, including refined golfer positioning and selection logic based on turf condition."
+}
