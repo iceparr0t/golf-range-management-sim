@@ -201,6 +201,27 @@ def handle_selection_input(
         manager.components[BuildMode] = BuildMode.COUNTER
         return
 
+    # Hire Staff with 'H'
+    if event.sym == tcod.event.KeySym.H:
+        treasury = manager.components[core.Treasury]
+        if treasury.balance >= 100:
+            treasury.balance -= 100
+            # Spawn new worker at entrance (0, VIEWPORT_HEIGHT//2)
+            new_worker = world.new_entity()
+            new_worker.components[core.Position] = core.Position(x=0, y=constants.VIEWPORT_HEIGHT // 2)
+            new_worker.components[core.Worker] = core.Worker(state=core.WorkerState.IDLE)
+            new_worker.components[core.Renderable] = core.Renderable(
+                char="W", color=(0, 255, 255), z_index=10
+            )
+            new_worker.tags.add("worker")
+            
+            if core.MessageLog in manager.components:
+                manager.components[core.MessageLog].messages.append("Hired a new groundskeeper for $100.")
+        else:
+            if core.MessageLog in manager.components:
+                manager.components[core.MessageLog].messages.append("Insufficient funds to hire staff.")
+        return
+
     if event.sym != tcod.event.KeySym.RETURN:
         return
 

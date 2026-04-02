@@ -21,6 +21,12 @@ class TestEconomy(unittest.TestCase):
         """Verify that pro-shop zones are tagged as payment areas when complete."""
         from src.systems.construction import ConstructionSystem
         world = tcod.ecs.World()
+        
+        # Setup manager/treasury
+        manager = world.new_entity()
+        manager.tags.add("manager")
+        manager.components[core.Treasury] = core.Treasury(balance=0)
+        
         site = world.new_entity()
         site.components[core.Position] = core.Position(x=10, y=10)
         site.components[core.Zone] = core.Zone(zone_type=core.ZoneType.PRO_SHOP)
@@ -30,6 +36,7 @@ class TestEconomy(unittest.TestCase):
         counter = world.new_entity()
         counter.components[core.Position] = core.Position(x=10, y=10)
         counter.components[core.Counter] = core.Counter()
+        counter.components[core.BuildingSite] = core.BuildingSite(progress=100, effort=100) # Finish counter too
         for dx, dy in [(0, 1), (0, -1), (1, 0), (-1, 0)]:
             wall = world.new_entity()
             wall.components[core.Position] = core.Position(x=10+dx, y=10+dy)
@@ -37,17 +44,28 @@ class TestEconomy(unittest.TestCase):
 
         # Worker to finish it
         worker = world.new_entity()
-        worker.components[core.Position] = core.Position(x=10, y=10)
+        worker.components[core.Position] = core.Position(x=10, y=11)
         worker.components[core.Worker] = core.Worker()
-        worker.components[core.Task] = core.Task(target_x=10, target_y=10)
+        # Reach 1 to finish (10,10) from (10,11)
+        worker.components[core.Task] = core.Task(target_x=10, target_y=10, reach=1)
         
         system = ConstructionSystem()
         from src.systems.validation import ProShopValidationSystem
+        from src.systems.golfer_ai import EconomySystem
         val_system = ProShopValidationSystem()
         
         system.update(world) # Progress 99 -> 100
         system.update(world) # Completion logic runs -> adds payment_area
         val_system.update(world) # adds operational
+    
+        # Test payment position
+        golfer = world.new_entity()
+        golfer.components[core.Position] = core.Position(x=10, y=11) # in front
+        golfer.components[core.Golfer] = core.Golfer(state=core.GolferState.PAYING)
+        
+        eco_system = EconomySystem()
+        eco_system.update(world)
+        self.assertIn("paid", golfer.tags)
         
         pro_shops = list(world.Q.all_of(
             components=[core.Position, core.Zone],
@@ -69,6 +87,7 @@ class TestEconomy(unittest.TestCase):
         # Operational Shop
         shop = world.new_entity()
         shop.components[core.Position] = core.Position(x=10, y=10)
+        shop.components[core.Zone] = core.Zone(zone_type=core.ZoneType.PRO_SHOP)
         shop.tags.add("payment_area")
         shop.tags.add("operational")
         
@@ -78,7 +97,7 @@ class TestEconomy(unittest.TestCase):
         
         # Golfer with PREMIUM transaction
         golfer = world.new_entity()
-        golfer.components[core.Position] = core.Position(x=10, y=10)
+        golfer.components[core.Position] = core.Position(x=10, y=11) # in front of (10,10)
         golfer.components[core.Golfer] = core.Golfer(state=core.GolferState.PAYING)
         golfer.components[core.PendingTransaction] = core.PendingTransaction(transaction_type=core.TransactionType.PREMIUM)
         

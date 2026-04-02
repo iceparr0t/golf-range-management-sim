@@ -22,6 +22,17 @@ class TestGolferAI(unittest.TestCase):
         pro_shop.tags.add("payment_area")
         pro_shop.tags.add("operational")
         
+        counter = world.new_entity()
+        counter.components[core.Position] = core.Position(x=10, y=10)
+        counter.components[core.Counter] = core.Counter()
+        
+        # Add a usable Hitting Bay (otherwise golfers won't enter)
+        bay = world.new_entity()
+        bay.components[core.Position] = core.Position(x=20, y=20)
+        bay.components[core.Zone] = core.Zone(zone_type=core.ZoneType.HITTING_BAY)
+        # MATURE turf
+        bay.components[core.Turf] = core.Turf(turf_type=core.TurfType.MAT, state=core.TurfState.MATURE)
+        
         golfer = world.new_entity()
         golfer.components[core.Position] = core.Position(x=0, y=0)
         golfer.components[core.Golfer] = core.Golfer(state=core.GolferState.ENTERING)
@@ -32,8 +43,12 @@ class TestGolferAI(unittest.TestCase):
         
         ai_system.update(world)
         self.assertIn(core.Task, golfer.components)
+        # Target should be 10, 11 (in front of counter at 10, 10)
+        task = golfer.components[core.Task]
+        self.assertEqual(task.target_x, 10)
+        self.assertEqual(task.target_y, 11)
         
-        golfer.components[core.Position] = core.Position(x=10, y=10)
+        golfer.components[core.Position] = core.Position(x=10, y=11)
         economy_system.update(world)
         self.assertEqual(manager.components[core.Treasury].balance, 15)
         self.assertIn("paid", golfer.tags)

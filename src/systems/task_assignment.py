@@ -46,8 +46,20 @@ class TaskAssignmentSystem:
                     unstaffed_counters.append(counter)
 
         # 4. Pair them up
-        # Prioritize staffing counters
-        for worker, counter in zip(idle_workers, unstaffed_counters):
+        # 4a. Pair remaining idle workers with building sites (Higher Priority)
+        for worker, entity in zip(list(idle_workers), unassigned_tasks):
+            target_pos = entity.components[core.Position]
+            worker.components[core.Task] = core.Task(
+                target_x=target_pos.x, 
+                target_y=target_pos.y,
+                reach=1
+            )
+            entity.tags.add("assigned")
+            worker.components[core.Worker].state = core.WorkerState.MOVING
+            idle_workers.remove(worker)
+
+        # 4b. Pair remaining idle workers with counters (Lower Priority)
+        for worker, counter in zip(list(idle_workers), unstaffed_counters):
             target_pos = counter.components[core.Position]
             # Stand behind the counter (y-1)
             worker.components[core.Task] = core.Task(
@@ -62,17 +74,6 @@ class TaskAssignmentSystem:
             
             # Remove this worker from idle list
             idle_workers.remove(worker)
-
-        # Pair remaining idle workers with building sites
-        for worker, entity in zip(idle_workers, unassigned_tasks):
-            target_pos = entity.components[core.Position]
-            worker.components[core.Task] = core.Task(
-                target_x=target_pos.x, 
-                target_y=target_pos.y,
-                reach=1
-            )
-            entity.tags.add("assigned")
-            worker.components[core.Worker].state = core.WorkerState.MOVING
 
 
 class SelectionSystem:

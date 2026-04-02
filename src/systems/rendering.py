@@ -168,6 +168,12 @@ class UIRenderingSystem:
             string="(T)urf (C)ounter",
             fg=(150, 150, 150)
         )
+        root_console.print(
+            x=constants.VIEWPORT_WIDTH + 1,
+            y=9,
+            string="(H)ire Staff ($100)",
+            fg=(200, 200, 0)
+        )
 
         # Display Selection Details
         selected_entities = list(world.Q.all_of(components=[core.Selected, core.Position]))

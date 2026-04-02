@@ -69,7 +69,7 @@ class GolferAISystem:
                 self._handle_leaving(world, entity)
 
     def _handle_entering(self, world: tcod.ecs.World, entity: tcod.ecs.Entity) -> None:
-        """Direct newly entered golfers to a payment area.
+        """Direct newly entered golfers to a counter for payment.
 
         Args:
             world: The TCOD ECS world.
@@ -78,16 +78,46 @@ class GolferAISystem:
         if core.Task in entity.components:
             return
 
-        payment_areas = list(world.Q.all_of(tags=["payment_area", "operational"]))
-        if not payment_areas:
+        # NEW: Check if there are any USABLE bays first
+        bays = list(world.Q.all_of(components=[core.Position, core.Zone]).none_of(tags=["occupied"]))
+        hitting_bays = [b for b in bays if b.components[core.Zone].zone_type == core.ZoneType.HITTING_BAY]
+        
+        usable_bays = []
+        for bay in hitting_bays:
+            if core.Turf in bay.components:
+                turf = bay.components[core.Turf]
+                if turf.turf_type == core.TurfType.GRASS and turf.state != core.TurfState.MATURE:
+                    continue
+            usable_bays.append(bay)
+
+        if not usable_bays:
+            return # No reason to buy balls if no bays are available
+
+        # Find counters in operational Pro-Shops
+        counters = []
+        for counter in world.Q.all_of(components=[core.Position, core.Counter]):
+            pos = counter.components[core.Position]
+            # Check if this counter is on an operational pro-shop tile
+            is_operational = False
+            for shop_tile in world.Q.all_of(components=[core.Position, core.Zone], tags=["operational"]):
+                s_pos = shop_tile.components[core.Position]
+                if s_pos.x == pos.x and s_pos.y == pos.y:
+                    is_operational = True
+                    break
+            
+            if is_operational:
+                counters.append(counter)
+        
+        if not counters:
             return
             
-        target = payment_areas[0]
+        target = counters[0]
         target_pos = target.components[core.Position]
         
+        # Stand in front of counter (y+1)
         entity.components[core.Task] = core.Task(
             target_x=target_pos.x,
-            target_y=target_pos.y,
+            target_y=target_pos.y + 1,
             reach=0
         )
 
@@ -192,16 +222,26 @@ class EconomySystem:
         manager = list(world.Q.all_of(tags=["manager"]))[0]
         treasury = manager.components[core.Treasury]
         
-        payment_areas = {}
-        for area in world.Q.all_of(components=[core.Position], tags=["payment_area", "operational"]):
-            pos = area.components[core.Position]
-            payment_areas[(pos.x, pos.y)] = area
-
         for entity in world.Q.all_of(components=[core.Position, core.Golfer]).none_of(tags=["paid", "destroyed"]):
             pos = entity.components[core.Position]
-            if (pos.x, pos.y) in payment_areas:
-                area = payment_areas[(pos.x, pos.y)]
-                
+            
+            # Find counter at pos.y - 1 (since golfer stands in front)
+            is_at_counter = False
+            target_counter = None
+            for counter in world.Q.all_of(components=[core.Position, core.Counter]):
+                c_pos = counter.components[core.Position]
+                if c_pos.x == pos.x and c_pos.y == pos.y - 1:
+                    # Check if this counter's shop is operational
+                    for shop_tile in world.Q.all_of(components=[core.Position, core.Zone], tags=["operational"]):
+                        s_pos = shop_tile.components[core.Position]
+                        if s_pos.x == c_pos.x and s_pos.y == c_pos.y:
+                            is_at_counter = True
+                            target_counter = counter
+                            break
+                if is_at_counter:
+                    break
+
+            if is_at_counter:
                 # Check for staff if it's a PREMIUM transaction
                 # (For now, assume BALLS unless otherwise specified)
                 trans_type = core.TransactionType.BALLS
@@ -209,16 +249,7 @@ class EconomySystem:
                     trans_type = entity.components[core.PendingTransaction].transaction_type
                 
                 if trans_type == core.TransactionType.PREMIUM:
-                    # Look for STAFFED counter in this shop
-                    is_staffed = False
-                    # A counter is staffed if ANY counter in the shop zone has 'staffed' tag
-                    # (Loose check: ANY staffed counter in world for now, or adjacent)
-                    for counter in world.Q.all_of(components=[core.Position, core.Counter], tags=["staffed"]):
-                        # Adjacent or same zone?
-                        is_staffed = True # Temp loose
-                        break
-                    
-                    if not is_staffed:
+                    if "staffed" not in target_counter.tags:
                         continue # Wait for staff
 
                 # Process Payment
@@ -227,7 +258,7 @@ class EconomySystem:
                 entity.tags.add("paid")
                 entity.components[core.Golfer].state = core.GolferState.PAYING
                 
-                # Log transaction (using temporary lexicon)
+                # Log transaction
                 if core.MessageLog in manager.components:
                     manager.components[core.MessageLog].messages.append(
                         f"Golfer paid ${amount} for {trans_type.name.lower()}."
