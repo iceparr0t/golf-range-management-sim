@@ -181,6 +181,16 @@ class UIRenderingSystem:
                 root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+1, string=f"Build: {percent}%", fg=(200, 200, 200))
                 y_offset += 3
 
+            if core.Turf in entity.components:
+                turf = entity.components[core.Turf]
+                root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset, string=f"Type: {turf.turf_type.name}", fg=(0, 200, 0))
+                root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+1, string=f"State: {turf.state.name}", fg=(200, 200, 200))
+                if turf.turf_type == core.TurfType.GRASS:
+                    root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+2, string=f"Health: {turf.health}%", fg=(200, 200, 200))
+                else:
+                    root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+2, string=f"Wear: {turf.wear}%", fg=(200, 200, 200))
+                y_offset += 4
+
         # Draw Footer border
         root_console.draw_frame(
             x=0,
