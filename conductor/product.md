@@ -18,6 +18,7 @@ A golf range management simulation game. In the style of Dwarf Fortress or Songs
 - **Worker Task Management**: Assign or prioritize tasks for staff AI (ball collection, maintenance, shop tending).
 - **NPC Visitor Loop**: Dynamic arrival of golfers who pay for balls, use bays, and interact with the facility's economy.
 - **2D Pixel Art Aesthetic**: A clean, isometric or top-down 2D view inspired by modern colony sims.
+- **Staff Recruitment**: Actively hire new groundskeepers and shop staff to scale operations.
 
 ## Long-Term Goals
 - **18-Hole Course Management**: Expansion into building and managing a full-scale 18-hole golf course that NPC golfers can play and rate based on their experience.
@@ -31,7 +32,7 @@ A golf range management simulation game. In the style of Dwarf Fortress or Songs
 ### 1. Worker AI (ECS-Driven)
 - **Simple Delivery Loop**: Workers should be able to move to a ball dispenser, pick up a bucket, and deliver it to an available hitting bay.
 - **Priority-Based Decision Making**: Workers will prioritize tasks (e.g., ball collection vs. equipment repair) based on a simple priority system.
-- **Turf Maintenance**: Workers perform specialized farming tasks like seeding, watering, and mowing for natural grass, and mat replacement for synthetic zones.
+- **Facility Maintenance**: Workers perform specialized farming tasks (seeding, watering, mowing) and staff Pro Shop counters.
 - **Survival & Fatigue Needs**: Workers will have fatigue levels and will seek rest (e.g., at a breakroom) when their fatigue exceeds a certain threshold.
 
 ### 2. NPC Golfer Logic
@@ -41,6 +42,7 @@ A golf range management simulation game. In the style of Dwarf Fortress or Songs
 
 ### 3. Construction & Zoning
 - **Area-Based Designation**: Users can drag-and-drop to designate zones (e.g., "Hitting Bay", "Driving Range", "Maintenance Yard").
+- **Structural Integrity**: Commercial zones like the Pro Shop require specific structural elements (walls, counters) to be operational.
 - **Turf Variety**: Users can choose between **Synthetic Mats** (low maintenance, high wear) and **Natural Grass** (high maintenance, growth lifecycle) when zoning hitting areas.
 - **Object Placement**: Individual items (e.g., ball washers, dispensers, benches) can be placed within designated zones.
 - **Physical Labor Flow**: Construction is not instantaneous; workers must physically travel to a site and perform a "build" action to complete a project.
