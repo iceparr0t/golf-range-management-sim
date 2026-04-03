@@ -1,13 +1,13 @@
 # Track Implementation Plan: Centralize Game Balance Parameters
 
-## Phase 1: Constants Definition & Initial Setup [checkpoint: TBD]
-- [ ] Task: Populate `src/constants.py` with balance groups
+## Phase 1: Constants Definition & Initial Setup [checkpoint: 0091d19]
+- [x] Task: Populate `src/constants.py` with balance groups (1a41e2e)
     - [ ] Create groups: Economy, Turf, Golfer AI, World Setup.
     - [ ] Define initial set of constants identified in spec.md.
-- [ ] Task: Refactor World Initialization (`src/main.py`)
+- [x] Task: Refactor World Initialization (`src/main.py`) (1c87531)
     - [ ] Use `INITIAL_TREASURY_BALANCE`.
     - [ ] Use `ENTRANCE_POS_X` and `ENTRANCE_POS_Y`.
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Constants Definition & Initial Setup' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Constants Definition & Initial Setup' (Protocol in workflow.md) (0091d19)
 
 ## Phase 2: Economy & Golfer AI Refactor [checkpoint: TBD]
 - [ ] Task: Update `GolferSpawnSystem`
