@@ -107,6 +107,11 @@ class GolferAISystem:
             usable_bays.append(bay)
 
         if not usable_bays:
+            if core.MessageLog in list(world.Q.all_of(tags=["manager"]))[0].components:
+                log = list(world.Q.all_of(tags=["manager"]))[0].components[core.MessageLog]
+                msg = "Prospective golfer waiting for an available hitting bay..."
+                if not log.messages or log.messages[-1] != msg:
+                    log.messages.append(msg)
             return # No reason to buy balls if no bays are available
 
         # Find counters in operational Pro-Shops
@@ -175,9 +180,10 @@ class GolferAISystem:
 
         if not usable_bays:
             if core.MessageLog in list(world.Q.all_of(tags=["manager"]))[0].components:
-                list(world.Q.all_of(tags=["manager"]))[0].components[core.MessageLog].messages.append(
-                    "Golfer waiting for a hitting bay..."
-                )
+                log = list(world.Q.all_of(tags=["manager"]))[0].components[core.MessageLog]
+                msg = "Golfer waiting for a hitting bay..."
+                if not log.messages or log.messages[-1] != msg:
+                    log.messages.append(msg)
             return
             
         # Score bays: Higher health / Lower wear is better
