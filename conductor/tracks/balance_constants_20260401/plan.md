@@ -29,9 +29,9 @@
     - [ ] Ensure `tests/test_turf_system.py` uses constants for assertions.
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Turf Simulation Refactor' (Protocol in workflow.md) (659be4b)
 
-## Phase 4: Final Validation & Documentation [checkpoint: TBD]
-- [ ] Task: Audit codebase for remaining hardcoded numbers
-    - [ ] Search all systems for "magic numbers" and move to `constants.py` if appropriate.
-- [ ] Task: Final Test Run
+## Phase 4: Final Validation & Documentation [checkpoint: 7cd6683]
+- [x] Task: Audit codebase for remaining hardcoded numbers (77f89ca)
+    - [ ] Search all systems for \"magic numbers\" and move to `constants.py` if appropriate.
+- [x] Task: Final Test Run (77f89ca)
     - [ ] Execute all tests to ensure 100% pass rate and behavior preservation.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Final Validation & Documentation' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 4: Final Validation & Documentation' (Protocol in workflow.md) (7cd6683)
