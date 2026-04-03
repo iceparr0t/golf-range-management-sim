@@ -14,7 +14,16 @@ class TaskAssignmentSystem:
             world: The TCOD ECS world containing entities to process.
         """
         # 1. Find workers available for reassignment
-        # 1a. Truly idle workers (no Task)
+        # 1a. Cleanup workers who reached base
+        for worker in world.Q.all_of(components=[core.Worker, core.Position, core.Task]):
+            pos = worker.components[core.Position]
+            task = worker.components[core.Task]
+            if pos.x == constants.BASE_POS_X and pos.y == constants.BASE_POS_Y and task.target_x == constants.BASE_POS_X and task.target_y == constants.BASE_POS_Y:
+                # Arrived at base, no longer need the return task
+                del worker.components[core.Task]
+                worker.components[core.Worker].state = core.WorkerState.IDLE
+
+        # 1b. Truly idle workers (no Task)
         idle_workers = list(
             world.Q.all_of(components=[core.Worker]).none_of(components=[core.Task])
         )
