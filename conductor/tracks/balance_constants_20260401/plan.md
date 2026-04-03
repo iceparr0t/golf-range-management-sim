@@ -20,14 +20,14 @@
     - [ ] Ensure `tests/test_economy.py` and `tests/test_golfer_ai.py` use constants for assertions.
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Economy & Golfer AI Refactor' (Protocol in workflow.md) (7ddc662)
 
-## Phase 3: Turf Simulation Refactor [checkpoint: TBD]
-- [ ] Task: Update `TurfSystem`
+## Phase 3: Turf Simulation Refactor [checkpoint: 659be4b]
+- [x] Task: Update `TurfSystem` (cf65f85)
     - [ ] Replace hardcoded wear rates with `TURF_WEAR_RATE_GRASS` and `TURF_WEAR_RATE_MAT`.
-- [ ] Task: Standardize Thresholds
+- [x] Task: Standardize Thresholds (cf65f85)
     - [ ] Use `MAINTENANCE_HEALTH_THRESHOLD` for spawning mowing tasks.
-- [ ] Task: Update tests
+- [x] Task: Update tests (cf65f85)
     - [ ] Ensure `tests/test_turf_system.py` uses constants for assertions.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Turf Simulation Refactor' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Turf Simulation Refactor' (Protocol in workflow.md) (659be4b)
 
 ## Phase 4: Final Validation & Documentation [checkpoint: TBD]
 - [ ] Task: Audit codebase for remaining hardcoded numbers
