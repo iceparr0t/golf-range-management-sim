@@ -27,7 +27,7 @@ def init_world() -> tcod.ecs.World:
     # Create a global manager entity
     manager = world.new_entity()
     manager.tags.add("manager")
-    manager.components[core.Treasury] = core.Treasury(balance=0)
+    manager.components[core.Treasury] = core.Treasury(balance=constants.INITIAL_TREASURY_BALANCE)
     manager.components[core.MessageLog] = core.MessageLog(messages=["Simulation Initialized."])
     
     # Create a starting worker
@@ -200,9 +200,12 @@ def handle_selection_input(
         treasury = manager.components[core.Treasury]
         if treasury.balance >= 100:
             treasury.balance -= 100
-            # Spawn new worker at entrance (0, VIEWPORT_HEIGHT//2)
+            # Spawn new worker at entrance
             new_worker = world.new_entity()
-            new_worker.components[core.Position] = core.Position(x=0, y=constants.VIEWPORT_HEIGHT // 2)
+            new_worker.components[core.Position] = core.Position(
+                x=constants.ENTRANCE_POS_X, 
+                y=constants.ENTRANCE_POS_Y
+            )
             new_worker.components[core.Worker] = core.Worker(state=core.WorkerState.IDLE)
             new_worker.components[core.Renderable] = core.Renderable(
                 char="W", color=(0, 255, 255), z_index=10
