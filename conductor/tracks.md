@@ -4,5 +4,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: Centralize Game Balance Parameters**
+- [x] **Track: Centralize Game Balance Parameters**
 *Link: [./tracks/balance_constants_20260401/](./tracks/balance_constants_20260401/)*
