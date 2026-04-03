@@ -56,3 +56,4 @@ A golf range management simulation game. In the style of Dwarf Fortress or Songs
 - **High Information Density**: The TCOD-based UI must present all critical simulation data (worker status, golfer needs, treasury) clearly and concisely.
 - **Responsive Controls**: Full keyboard support for all management and construction actions to ensure efficient play.
 - **Scalability**: The ECS architecture must support hundreds of individual agents (workers and golfers) without significant performance degradation.
+- **Modular Balancing**: All gameplay parameters (costs, rates, durations) must be centralized in a dedicated constants configuration to allow for rapid tuning and iteration.
