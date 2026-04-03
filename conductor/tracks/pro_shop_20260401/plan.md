@@ -7,7 +7,7 @@
 - [x] Task: Pro Shop Validation System (d6a1109)
     - [ ] Create `src/systems/validation.py` to check for enclosure (walls) and counter presence in Pro Shop zones.
     - [ ] Add `Operational` tag to valid shops.
-- [x] Task: Conductor - User Manual Verification 'Phase 1: Structural Validation & Counter Object' (Protocol in workflow.md) (00dc274)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Structural Validation & Counter Object' (Protocol in workflow.md) (00dc274, e8ab932)
 
 ## Phase 2: Staffing & Counter Duty [checkpoint: cd17d23]
 - [x] Task: Implement 'CounterDuty' Task & AI (5b77f5f)
@@ -37,3 +37,6 @@
 - [x] Task: Floating Currency Indicators (e2bc369)
     - [ ] Implement a system for short-lived floating glyphs ("+") above transaction sites.
 - [x] Task: Conductor - User Manual Verification 'Phase 5: Visual Feedback & Indicators' (Protocol in workflow.md) (23f03fb)
+
+## Phase: Review Fixes
+- [x] Task: Apply review suggestions (28db7e6)
