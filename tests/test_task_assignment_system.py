@@ -32,8 +32,10 @@ class TestTaskAssignmentSystem(unittest.TestCase):
 
     def test_do_not_assign_completed_sites(self):
         """Verify that completed sites are not assigned as tasks."""
+        from src import constants
         world = tcod.ecs.World()
         worker = world.new_entity()
+        worker.components[core.Position] = core.Position(x=constants.BASE_POS_X, y=constants.BASE_POS_Y)
         worker.components[core.Worker] = core.Worker(state=core.WorkerState.IDLE)
         
         site = world.new_entity()

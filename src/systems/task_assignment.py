@@ -2,6 +2,7 @@
 
 import tcod.ecs
 from src.components import core
+from src import constants
 
 class TaskAssignmentSystem:
     """System responsible for finding unassigned work and giving it to idle staff."""
@@ -92,6 +93,18 @@ class TaskAssignmentSystem:
             counter.tags.add("assigned")
             worker.components[core.Worker].state = core.WorkerState.MOVING
             idle_workers.remove(worker)
+
+        # 6. Remaining idle workers return to base
+        for worker in idle_workers:
+            pos = worker.components[core.Position]
+            # Only if not already at base
+            if pos.x != constants.BASE_POS_X or pos.y != constants.BASE_POS_Y:
+                worker.components[core.Task] = core.Task(
+                    target_x=constants.BASE_POS_X,
+                    target_y=constants.BASE_POS_Y,
+                    reach=0
+                )
+                worker.components[core.Worker].state = core.WorkerState.MOVING
 
 
 class SelectionSystem:
