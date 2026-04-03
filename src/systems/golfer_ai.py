@@ -80,11 +80,26 @@ class GolferAISystem:
             return
 
         # NEW: Check if there are any USABLE bays first
+        # A bay is usable if it is not occupied AND has no active maintenance tasks
+        # First, find all entities with maintenance tags
+        maintenance_positions = set()
+        for t in world.Q.all_of(components=[core.Position]).any_of(tags=["task_seeding", "task_watering", "task_mowing", "task_mat_replacement"]):
+            p = t.components[core.Position]
+            maintenance_positions.add((p.x, p.y))
+
         bays = list(world.Q.all_of(components=[core.Position, core.Zone]).none_of(tags=["occupied"]))
         hitting_bays = [b for b in bays if b.components[core.Zone].zone_type == core.ZoneType.HITTING_BAY]
         
         usable_bays = []
         for bay in hitting_bays:
+            # Check if under construction or maintenance
+            if core.BuildingSite in bay.components and not bay.components[core.BuildingSite].is_complete:
+                continue
+            
+            pos = bay.components[core.Position]
+            if (pos.x, pos.y) in maintenance_positions:
+                continue
+
             if core.Turf in bay.components:
                 turf = bay.components[core.Turf]
                 if turf.turf_type == core.TurfType.GRASS and turf.state != core.TurfState.MATURE:
@@ -132,12 +147,26 @@ class GolferAISystem:
         if core.Task in entity.components:
             return
 
+        # Find maintenance positions
+        maintenance_positions = set()
+        for t in world.Q.all_of(components=[core.Position]).any_of(tags=["task_seeding", "task_watering", "task_mowing", "task_mat_replacement"]):
+            p = t.components[core.Position]
+            maintenance_positions.add((p.x, p.y))
+
         bays = list(world.Q.all_of(components=[core.Position, core.Zone]).none_of(tags=["occupied"]))
         hitting_bays = [b for b in bays if b.components[core.Zone].zone_type == core.ZoneType.HITTING_BAY]
         
-        # Filter by Usability (only MATURE grass or MAT)
+        # Filter by Usability (only MATURE grass or MAT, and finished/no-tasks)
         usable_bays = []
         for bay in hitting_bays:
+            # Check if under construction or maintenance
+            if core.BuildingSite in bay.components and not bay.components[core.BuildingSite].is_complete:
+                continue
+            
+            pos = bay.components[core.Position]
+            if (pos.x, pos.y) in maintenance_positions:
+                continue
+
             if core.Turf in bay.components:
                 turf = bay.components[core.Turf]
                 if turf.turf_type == core.TurfType.GRASS and turf.state != core.TurfState.MATURE:
@@ -145,6 +174,10 @@ class GolferAISystem:
             usable_bays.append(bay)
 
         if not usable_bays:
+            if core.MessageLog in list(world.Q.all_of(tags=["manager"]))[0].components:
+                list(world.Q.all_of(tags=["manager"]))[0].components[core.MessageLog].messages.append(
+                    "Golfer waiting for a hitting bay..."
+                )
             return
             
         # Score bays: Higher health / Lower wear is better
@@ -270,8 +303,13 @@ class EconomySystem:
                     manager.components[core.MessageLog].messages.append(
                         f"Golfer paid ${amount} for {trans_type.name.lower()}."
                     )
+                
+                # IMPORTANT: Delete task BEFORE changing state or ensure next handler doesn't return
                 if core.Task in entity.components:
                     del entity.components[core.Task]
+                
+                # Move to PAYING state (meaning 'I have paid and am ready to pick a bay')
+                entity.components[core.Golfer].state = core.GolferState.PAYING
 
 
 class SessionSystem:
