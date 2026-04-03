@@ -33,7 +33,7 @@
     - [ ] Implement `RecruitmentSystem` to deduct funds and spawn a new `Worker` at the map entrance.
 - [x] Task: Conductor - User Manual Verification 'Phase 4: Recruitment (Hiring) System' (Protocol in workflow.md) (70b5ed2)
 
-## Phase 5: Visual Feedback & Indicators [checkpoint: TBD]
-- [ ] Task: Floating Currency Indicators
+## Phase 5: Visual Feedback & Indicators [checkpoint: 0be1309]
+- [x] Task: Floating Currency Indicators (e2bc369)
     - [ ] Implement a system for short-lived floating glyphs ("+") above transaction sites.
-- [ ] Task: Conductor - User Manual Verification 'Phase 5: Visual Feedback & Indicators' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 5: Visual Feedback & Indicators' (Protocol in workflow.md) (23f03fb)
