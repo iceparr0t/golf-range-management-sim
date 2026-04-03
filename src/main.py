@@ -16,12 +16,6 @@ from src.systems import turf
 from src.systems import validation
 from src import constants
 
-class BuildMode(Enum):
-    """Enum representing current building mode."""
-    HITTING_BAY_MAT = auto()
-    HITTING_BAY_GRASS = auto()
-    COUNTER = auto()
-
 def init_world() -> tcod.ecs.World:
     """Initialize the ECS world and populate it with starting entities.
 
@@ -185,20 +179,20 @@ def handle_selection_input(
     
     # Toggle build modes
     if event.sym == tcod.event.KeySym.T:
-        current_mode = manager.components.get(BuildMode, BuildMode.HITTING_BAY_MAT)
-        if current_mode == BuildMode.HITTING_BAY_MAT:
-            next_mode = BuildMode.HITTING_BAY_GRASS
+        current_mode = manager.components.get(core.BuildMode, core.BuildMode.HITTING_BAY_MAT)
+        if current_mode == core.BuildMode.HITTING_BAY_MAT:
+            next_mode = core.BuildMode.HITTING_BAY_GRASS
             next_turf = core.TurfType.GRASS
         else:
-            next_mode = BuildMode.HITTING_BAY_MAT
+            next_mode = core.BuildMode.HITTING_BAY_MAT
             next_turf = core.TurfType.MAT
         
-        manager.components[BuildMode] = next_mode
+        manager.components[core.BuildMode] = next_mode
         manager.components[core.TurfType] = next_turf
         return
 
     if event.sym == tcod.event.KeySym.C:
-        manager.components[BuildMode] = BuildMode.COUNTER
+        manager.components[core.BuildMode] = core.BuildMode.COUNTER
         return
 
     # Hire Staff with 'H'
@@ -233,12 +227,12 @@ def handle_selection_input(
     else:
         # Finish selection
         start_pos = manager.components[core.SelectionStart].pos
-        build_mode = manager.components.get(BuildMode, BuildMode.HITTING_BAY_MAT)
+        build_mode = manager.components.get(core.BuildMode, core.BuildMode.HITTING_BAY_MAT)
         
-        if build_mode == BuildMode.COUNTER:
+        if build_mode == core.BuildMode.COUNTER:
             create_counter_sites(world, start_pos, cursor_pos)
         else:
-            turf_type = core.TurfType.MAT if build_mode == BuildMode.HITTING_BAY_MAT else core.TurfType.GRASS
+            turf_type = core.TurfType.MAT if build_mode == core.BuildMode.HITTING_BAY_MAT else core.TurfType.GRASS
             create_building_sites(world, start_pos, cursor_pos, core.ZoneType.HITTING_BAY, turf_type)
             
         del manager.components[core.SelectionStart]

@@ -117,6 +117,13 @@ class TransactionType(Enum):
     PREMIUM = auto()
 
 
+class BuildMode(Enum):
+    """Enum representing current building mode."""
+    HITTING_BAY_MAT = auto()
+    HITTING_BAY_GRASS = auto()
+    COUNTER = auto()
+
+
 @dataclass
 class FloatingIndicator:
     """Component for short-lived visual glyphs above entities/positions."""

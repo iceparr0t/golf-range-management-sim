@@ -141,12 +141,8 @@ class UIRenderingSystem:
             )
 
         # Display Build Mode
-        # I'll look for both BuildMode and TurfType if they exist
-        mode_str = "HITTING_BAY_MAT"
-        for comp_type, comp_val in manager.components.items():
-            if comp_type.__name__ == "BuildMode":
-                mode_str = comp_val.name
-                break
+        build_mode = manager.components.get(core.BuildMode, core.BuildMode.HITTING_BAY_MAT)
+        mode_str = build_mode.name
         
         turf_type = manager.components.get(core.TurfType, core.TurfType.MAT)
         
