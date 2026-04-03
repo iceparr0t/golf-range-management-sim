@@ -3,6 +3,7 @@
 import tcod.ecs
 from src.components import core
 from src.systems.turf import TurfSystem
+from src import constants
 
 def test_grass_no_automatic_growth():
     """Verify that Grass does NOT transition states without worker tasks."""
@@ -37,7 +38,7 @@ def test_turf_wear_accumulation():
     golfer.relation_tag[core.UsageTimer] = tile
     
     system.update(world)
-    assert tile.components[core.Turf].health < 100
+    assert tile.components[core.Turf].health == 100 - constants.TURF_WEAR_RATE_GRASS
 
 def test_mat_wear_accumulation():
     """Verify that mats accumulate wear during use."""
@@ -56,7 +57,7 @@ def test_mat_wear_accumulation():
     golfer.relation_tag[core.UsageTimer] = tile
     
     system.update(world)
-    assert tile.components[core.Turf].wear > 0
+    assert tile.components[core.Turf].wear == constants.TURF_WEAR_RATE_MAT
 
 def test_task_spawning_grass_needs_care():
     """Verify that grass spawning seeding/mowing/watering tasks."""

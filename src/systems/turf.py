@@ -50,7 +50,7 @@ class TurfSystem:
                     self._spawn_task(world, pos, "task_seeding", constants.EFFORT_SEEDING)
                 elif turf.state == core.TurfState.SPROUT:
                     self._spawn_task(world, pos, "task_watering", constants.EFFORT_WATERING)
-                elif turf.state == core.TurfState.MATURE and turf.health < 50:
+                elif turf.state == core.TurfState.MATURE and turf.health < constants.MAINTENANCE_HEALTH_THRESHOLD:
                     self._spawn_task(world, pos, "task_mowing", constants.EFFORT_MOWING)
             
             elif turf.turf_type == core.TurfType.MAT:
@@ -100,6 +100,6 @@ class TurfSystem:
                 if core.Turf in turf_entity.components:
                     turf = turf_entity.components[core.Turf]
                     if turf.turf_type == core.TurfType.GRASS:
-                        turf.health = max(0, turf.health - 1)
+                        turf.health = max(0, turf.health - constants.TURF_WEAR_RATE_GRASS)
                     elif turf.turf_type == core.TurfType.MAT:
-                        turf.wear = min(100, turf.wear + 1)
+                        turf.wear = min(100, turf.wear + constants.TURF_WEAR_RATE_MAT)
