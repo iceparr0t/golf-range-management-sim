@@ -1,0 +1,37 @@
+# Track Implementation Plan: Centralize Game Balance Parameters
+
+## Phase 1: Constants Definition & Initial Setup [checkpoint: TBD]
+- [ ] Task: Populate `src/constants.py` with balance groups
+    - [ ] Create groups: Economy, Turf, Golfer AI, World Setup.
+    - [ ] Define initial set of constants identified in spec.md.
+- [ ] Task: Refactor World Initialization (`src/main.py`)
+    - [ ] Use `INITIAL_TREASURY_BALANCE`.
+    - [ ] Use `ENTRANCE_POS_X` and `ENTRANCE_POS_Y`.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Constants Definition & Initial Setup' (Protocol in workflow.md)
+
+## Phase 2: Economy & Golfer AI Refactor [checkpoint: TBD]
+- [ ] Task: Update `GolferSpawnSystem`
+    - [ ] Move `interval=500` to `GOLFER_SPAWN_INTERVAL`.
+- [ ] Task: Update `EconomySystem`
+    - [ ] Replace hardcoded $15 and $50 with `BALL_BUCKET_PRICE` and `PREMIUM_ITEM_PRICE`.
+- [ ] Task: Update Hiring Logic in `src/main.py`
+    - [ ] Replace hardcoded $100 with `WORKER_HIRING_COST`.
+- [ ] Task: Update tests to use constants
+    - [ ] Ensure `tests/test_economy.py` and `tests/test_golfer_ai.py` use constants for assertions.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Economy & Golfer AI Refactor' (Protocol in workflow.md)
+
+## Phase 3: Turf Simulation Refactor [checkpoint: TBD]
+- [ ] Task: Update `TurfSystem`
+    - [ ] Replace hardcoded wear rates with `TURF_WEAR_RATE_GRASS` and `TURF_WEAR_RATE_MAT`.
+- [ ] Task: Standardize Thresholds
+    - [ ] Use `MAINTENANCE_HEALTH_THRESHOLD` for spawning mowing tasks.
+- [ ] Task: Update tests
+    - [ ] Ensure `tests/test_turf_system.py` uses constants for assertions.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Turf Simulation Refactor' (Protocol in workflow.md)
+
+## Phase 4: Final Validation & Documentation [checkpoint: TBD]
+- [ ] Task: Audit codebase for remaining hardcoded numbers
+    - [ ] Search all systems for "magic numbers" and move to `constants.py` if appropriate.
+- [ ] Task: Final Test Run
+    - [ ] Execute all tests to ensure 100% pass rate and behavior preservation.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Final Validation & Documentation' (Protocol in workflow.md)
