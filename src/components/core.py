@@ -163,12 +163,14 @@ class TurfState(Enum):
     MATURE = auto()
 
 
+from src import constants
+
 @dataclass
 class Turf:
     """Component for storing turf information on a tile."""
     turf_type: TurfType
     state: TurfState = TurfState.DIRT
-    health: int = 100
+    health: int = constants.MAX_TURF_CONDITION
     wear: int = 0
     last_tick: int = 0
 

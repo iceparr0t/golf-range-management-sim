@@ -2,12 +2,13 @@
 
 import tcod.ecs
 from src.components import core
+from src import constants
 
 
 class LoggingSystem:
     """System to push and manage text messages on the global manager."""
 
-    def __init__(self, max_messages: int = 50):
+    def __init__(self, max_messages: int = constants.LOG_MAX_MESSAGES):
         """Initialize the logging system.
 
         Args:

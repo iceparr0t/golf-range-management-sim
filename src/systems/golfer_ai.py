@@ -302,7 +302,7 @@ class EconomySystem:
                 indicator = world.new_entity()
                 indicator.components[core.Position] = core.Position(x=target_counter.components[core.Position].x, y=target_counter.components[core.Position].y)
                 indicator.components[core.Renderable] = core.Renderable(char="+", color=(0, 255, 0), z_index=15)
-                indicator.components[core.FloatingIndicator] = core.FloatingIndicator(duration=30) # 30 ticks
+                indicator.components[core.FloatingIndicator] = core.FloatingIndicator(duration=constants.FLOATING_INDICATOR_DURATION)
                 
                 # Log transaction
                 if core.MessageLog in manager.components:

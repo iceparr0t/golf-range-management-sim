@@ -54,7 +54,7 @@ class TurfSystem:
                     self._spawn_task(world, pos, "task_mowing", constants.EFFORT_MOWING)
             
             elif turf.turf_type == core.TurfType.MAT:
-                if turf.wear >= 100:
+                if turf.wear >= constants.MAX_TURF_CONDITION:
                     self._spawn_task(world, pos, "task_mat_replacement", constants.EFFORT_MAT_REPLACEMENT)
 
     def _spawn_task(self, world: tcod.ecs.World, pos: core.Position, tag: str, effort: int) -> None:
@@ -102,4 +102,4 @@ class TurfSystem:
                     if turf.turf_type == core.TurfType.GRASS:
                         turf.health = max(0, turf.health - constants.TURF_WEAR_RATE_GRASS)
                     elif turf.turf_type == core.TurfType.MAT:
-                        turf.wear = min(100, turf.wear + constants.TURF_WEAR_RATE_MAT)
+                        turf.wear = min(constants.MAX_TURF_CONDITION, turf.wear + constants.TURF_WEAR_RATE_MAT)

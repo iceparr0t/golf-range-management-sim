@@ -2,6 +2,7 @@
 
 import tcod.ecs
 from src.components import core
+from src import constants
 
 class ConstructionSystem:
     """System responsible for incrementing progress on BuildingSite entities."""
@@ -100,7 +101,7 @@ class ConstructionSystem:
                 elif "task_watering" in task_entity.tags:
                     turf.state = core.TurfState.MATURE 
                 elif "task_mowing" in task_entity.tags:
-                    turf.health = 100
+                    turf.health = constants.MAX_TURF_CONDITION
                 elif "task_mat_replacement" in task_entity.tags:
                     turf.wear = 0
                 
