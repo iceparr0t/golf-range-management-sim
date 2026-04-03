@@ -4,5 +4,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: Pro Shop Construction & Systems**
+- [x] **Track: Pro Shop Construction & Systems**
 *Link: [./tracks/pro_shop_20260401/](./tracks/pro_shop_20260401/)*
