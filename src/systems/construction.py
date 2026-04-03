@@ -50,7 +50,7 @@ class ConstructionSystem:
             
             # Find a worker for this site
             worker = site_workers.get((site_pos.x, site_pos.y))
-            if worker:
+            if worker and core.Task in worker.components:
                 worker_pos = worker.components[core.Position]
                 dist = max(abs(worker_pos.x - site_pos.x), abs(worker_pos.y - site_pos.y))
                 task = worker.components[core.Task]
