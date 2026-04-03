@@ -12,42 +12,43 @@ class TaskAssignmentSystem:
         Args:
             world: The TCOD ECS world containing entities to process.
         """
-        # 1. Find all idle workers (no Task component)
+        # 1. Find workers available for reassignment
+        # 1a. Truly idle workers (no Task)
         idle_workers = list(
             world.Q.all_of(components=[core.Worker]).none_of(components=[core.Task])
         )
         
-        if not idle_workers:
-            return
+        # 1b. Workers on CounterDuty (can be pulled away for building)
+        duty_workers = list(
+            world.Q.all_of(components=[core.Worker, core.CounterDuty, core.Task])
+        )
 
-        # 2. Find all incomplete, unassigned tasks (BuildingSites)
+        # 2. Find all incomplete, unassigned building tasks
         unassigned_tasks = []
         for entity in world.Q.all_of(components=[core.Position, core.BuildingSite]).none_of(tags=["assigned"]):
             if not entity.components[core.BuildingSite].is_complete:
                 unassigned_tasks.append(entity)
 
-        # 3. Find unstaffed counters in operational shops
-        unstaffed_counters = []
-        for counter in world.Q.all_of(components=[core.Position, core.Counter]).none_of(tags=["assigned"]):
-            # Check if this counter is on an operational pro-shop tile
-            pos = counter.components[core.Position]
-            # Since we don't have Zone IDs, let's just check if the counter's position has an 'operational' tag
-            # (which we added to shop tiles in the same spot)
-            is_operational = False
-            for shop_tile in world.Q.all_of(components=[core.Position, core.Zone], tags=["operational"]):
-                s_pos = shop_tile.components[core.Position]
-                if s_pos.x == pos.x and s_pos.y == pos.y:
-                    is_operational = True
-                    break
-            
-            if is_operational:
-                # Is it already finished building?
-                if core.BuildingSite not in counter.components or counter.components[core.BuildingSite].is_complete:
-                    unstaffed_counters.append(counter)
+        # 3. Handle reassignment for building tasks (High Priority)
+        # Pull from idle workers first, then duty workers
+        available_for_building = idle_workers + duty_workers
+        
+        for worker, entity in zip(available_for_building, unassigned_tasks):
+            # If pulling from duty, cleanup the counter
+            if core.CounterDuty in worker.components:
+                task = worker.components[core.Task]
+                # Find the counter this worker was assigned to
+                for counter in world.Q.all_of(components=[core.Position, core.Counter], tags=["assigned"]):
+                    c_pos = counter.components[core.Position]
+                    # Worker stands at y-1
+                    if c_pos.x == task.target_x and c_pos.y == task.target_y + 1:
+                        counter.tags.remove("assigned")
+                        if "staffed" in counter.tags:
+                            counter.tags.remove("staffed")
+                        break
+                del worker.components[core.CounterDuty]
+                # Task will be overwritten below
 
-        # 4. Pair them up
-        # 4a. Pair remaining idle workers with building sites (Higher Priority)
-        for worker, entity in zip(list(idle_workers), unassigned_tasks):
             target_pos = entity.components[core.Position]
             worker.components[core.Task] = core.Task(
                 target_x=target_pos.x, 
@@ -56,23 +57,40 @@ class TaskAssignmentSystem:
             )
             entity.tags.add("assigned")
             worker.components[core.Worker].state = core.WorkerState.MOVING
-            idle_workers.remove(worker)
+            
+            # Remove from relevant lists
+            if worker in idle_workers:
+                idle_workers.remove(worker)
+            elif worker in duty_workers:
+                duty_workers.remove(worker)
 
-        # 4b. Pair remaining idle workers with counters (Lower Priority)
+        # 4. Find unstaffed counters in operational shops
+        unstaffed_counters = []
+        for counter in world.Q.all_of(components=[core.Position, core.Counter]).none_of(tags=["assigned"]):
+            # Check if this counter is on an operational pro-shop tile
+            pos = counter.components[core.Position]
+            is_operational = False
+            for shop_tile in world.Q.all_of(components=[core.Position, core.Zone], tags=["operational"]):
+                s_pos = shop_tile.components[core.Position]
+                if s_pos.x == pos.x and s_pos.y == pos.y:
+                    is_operational = True
+                    break
+            
+            if is_operational:
+                if core.BuildingSite not in counter.components or counter.components[core.BuildingSite].is_complete:
+                    unstaffed_counters.append(counter)
+
+        # 5. Pair remaining idle workers with counters (Low Priority)
         for worker, counter in zip(list(idle_workers), unstaffed_counters):
             target_pos = counter.components[core.Position]
-            # Stand behind the counter (y-1)
             worker.components[core.Task] = core.Task(
                 target_x=target_pos.x, 
                 target_y=target_pos.y - 1,
                 reach=0
             )
-            # Add CounterDuty component to mark the specific task type
             worker.components[core.CounterDuty] = core.CounterDuty()
             counter.tags.add("assigned")
             worker.components[core.Worker].state = core.WorkerState.MOVING
-            
-            # Remove this worker from idle list
             idle_workers.remove(worker)
 
 
