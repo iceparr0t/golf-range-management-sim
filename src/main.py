@@ -198,8 +198,8 @@ def handle_selection_input(
     # Hire Staff with 'H'
     if event.sym == tcod.event.KeySym.H:
         treasury = manager.components[core.Treasury]
-        if treasury.balance >= 100:
-            treasury.balance -= 100
+        if treasury.balance >= constants.WORKER_HIRING_COST:
+            treasury.balance -= constants.WORKER_HIRING_COST
             # Spawn new worker at entrance
             new_worker = world.new_entity()
             new_worker.components[core.Position] = core.Position(
@@ -213,7 +213,7 @@ def handle_selection_input(
             new_worker.tags.add("worker")
             
             if core.MessageLog in manager.components:
-                manager.components[core.MessageLog].messages.append("Hired a new groundskeeper for $100.")
+                manager.components[core.MessageLog].messages.append(f"Hired a new groundskeeper for ${constants.WORKER_HIRING_COST}.")
         else:
             if core.MessageLog in manager.components:
                 manager.components[core.MessageLog].messages.append("Insufficient funds to hire staff.")
@@ -262,7 +262,7 @@ def main() -> None:
     construction_system = construction.ConstructionSystem()
     task_assignment_system = task_assignment.TaskAssignmentSystem()
     selection_system = task_assignment.SelectionSystem()
-    golfer_spawn_system = golfer_ai.GolferSpawnSystem(interval=500)
+    golfer_spawn_system = golfer_ai.GolferSpawnSystem(interval=constants.GOLFER_SPAWN_INTERVAL)
     golfer_ai_system = golfer_ai.GolferAISystem()
     economy_system = golfer_ai.EconomySystem()
     session_system = golfer_ai.SessionSystem()

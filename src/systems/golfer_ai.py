@@ -3,12 +3,13 @@
 import random
 import tcod.ecs
 from src.components import core
+from src import constants
 
 
 class GolferSpawnSystem:
     """System responsible for periodic creation of NPC golfers."""
 
-    def __init__(self, interval: int = 100):
+    def __init__(self, interval: int = constants.GOLFER_SPAWN_INTERVAL):
         """Initialize the spawner.
 
         Args:
@@ -253,7 +254,7 @@ class EconomySystem:
                         continue # Wait for staff
 
                 # Process Payment
-                amount = 15 if trans_type == core.TransactionType.BALLS else 50
+                amount = constants.BALL_BUCKET_PRICE if trans_type == core.TransactionType.BALLS else constants.PREMIUM_ITEM_PRICE
                 treasury.balance += amount
                 entity.tags.add("paid")
                 entity.components[core.Golfer].state = core.GolferState.PAYING
@@ -291,7 +292,7 @@ class SessionSystem:
                     continue
 
                 if core.UsageTimer not in entity.components:
-                    entity.components[core.UsageTimer] = core.UsageTimer(remaining=100)
+                    entity.components[core.UsageTimer] = core.UsageTimer(remaining=constants.GOLFER_HITTING_DURATION)
                 
                 timer = entity.components[core.UsageTimer]
                 if timer.remaining > 0:

@@ -167,7 +167,7 @@ class UIRenderingSystem:
         root_console.print(
             x=constants.VIEWPORT_WIDTH + 1,
             y=9,
-            string="(H)ire Staff ($100)",
+            string=f"(H)ire Staff (${constants.WORKER_HIRING_COST})",
             fg=(200, 200, 0)
         )
 

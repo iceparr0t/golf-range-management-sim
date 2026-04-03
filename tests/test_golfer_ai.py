@@ -4,6 +4,7 @@ import unittest
 import tcod.ecs
 from src.systems.golfer_ai import GolferAISystem, EconomySystem, SessionSystem, cleanup_destroyed_entities
 from src.components import core
+from src import constants
 
 class TestGolferAI(unittest.TestCase):
     """Test suite for NPC golfer behavior."""
@@ -50,7 +51,7 @@ class TestGolferAI(unittest.TestCase):
         
         golfer.components[core.Position] = core.Position(x=10, y=11)
         economy_system.update(world)
-        self.assertEqual(manager.components[core.Treasury].balance, 15)
+        self.assertEqual(manager.components[core.Treasury].balance, constants.BALL_BUCKET_PRICE)
         self.assertIn("paid", golfer.tags)
         self.assertNotIn(core.Task, golfer.components)
 
@@ -90,7 +91,7 @@ class TestGolferAI(unittest.TestCase):
         session_system.update(world)
         self.assertIn(core.UsageTimer, golfer.components)
         # It ticks immediately on first update
-        self.assertEqual(golfer.components[core.UsageTimer].remaining, 99)
+        self.assertEqual(golfer.components[core.UsageTimer].remaining, constants.GOLFER_HITTING_DURATION - 1)
         
         # 5. Fast forward session
         golfer.components[core.UsageTimer] = core.UsageTimer(remaining=1)

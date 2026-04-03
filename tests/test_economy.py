@@ -4,18 +4,19 @@ import unittest
 import tcod.ecs
 from src.main import init_world
 from src.components import core
+from src import constants
 
 class TestEconomy(unittest.TestCase):
     """Test suite for validating treasury and financial logic."""
 
     def test_treasury_initialization(self):
         """Verify that the world manager has a treasury with initial balance."""
+        from src import constants
         world = init_world()
         manager = list(world.Q.all_of(tags=["manager"]))[0]
         
         self.assertIn(core.Treasury, manager.components)
-        # Assuming initial balance is 0 or some starting value
-        self.assertGreaterEqual(manager.components[core.Treasury].balance, 0)
+        self.assertEqual(manager.components[core.Treasury].balance, constants.INITIAL_TREASURY_BALANCE)
 
     def test_payment_area_identification(self):
         """Verify that pro-shop zones are tagged as payment areas when complete."""
@@ -66,6 +67,7 @@ class TestEconomy(unittest.TestCase):
         eco_system = EconomySystem()
         eco_system.update(world)
         self.assertIn("paid", golfer.tags)
+        self.assertEqual(manager.components[core.Treasury].balance, constants.BALL_BUCKET_PRICE)
         
         pro_shops = list(world.Q.all_of(
             components=[core.Position, core.Zone],
@@ -112,7 +114,7 @@ class TestEconomy(unittest.TestCase):
         counter.tags.add("staffed")
         system.update(world)
         self.assertIn("paid", golfer.tags)
-        self.assertEqual(manager.components[core.Treasury].balance, 50)
+        self.assertEqual(manager.components[core.Treasury].balance, constants.PREMIUM_ITEM_PRICE)
         
         # Check for Floating Indicator
         indicators = list(world.Q.all_of(components=[core.FloatingIndicator, core.Position]))
