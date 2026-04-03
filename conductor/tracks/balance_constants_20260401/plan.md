@@ -9,16 +9,16 @@
     - [ ] Use `ENTRANCE_POS_X` and `ENTRANCE_POS_Y`.
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Constants Definition & Initial Setup' (Protocol in workflow.md) (0091d19)
 
-## Phase 2: Economy & Golfer AI Refactor [checkpoint: TBD]
-- [ ] Task: Update `GolferSpawnSystem`
+## Phase 2: Economy & Golfer AI Refactor [checkpoint: 7ddc662]
+- [x] Task: Update `GolferSpawnSystem` (a5dd2e4)
     - [ ] Move `interval=500` to `GOLFER_SPAWN_INTERVAL`.
-- [ ] Task: Update `EconomySystem`
+- [x] Task: Update `EconomySystem` (a5dd2e4)
     - [ ] Replace hardcoded $15 and $50 with `BALL_BUCKET_PRICE` and `PREMIUM_ITEM_PRICE`.
-- [ ] Task: Update Hiring Logic in `src/main.py`
+- [x] Task: Update Hiring Logic in `src/main.py` (a5dd2e4)
     - [ ] Replace hardcoded $100 with `WORKER_HIRING_COST`.
-- [ ] Task: Update tests to use constants
+- [x] Task: Update tests to use constants (a5dd2e4)
     - [ ] Ensure `tests/test_economy.py` and `tests/test_golfer_ai.py` use constants for assertions.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Economy & Golfer AI Refactor' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Economy & Golfer AI Refactor' (Protocol in workflow.md) (7ddc662)
 
 ## Phase 3: Turf Simulation Refactor [checkpoint: TBD]
 - [ ] Task: Update `TurfSystem`
