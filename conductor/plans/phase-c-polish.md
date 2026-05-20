@@ -52,3 +52,19 @@ Incremental additions following established ECS patterns. Each task independentl
 - Breakroom pathfinding adds complexity to worker AI
 - Game over may frustrate if triggered too early — needs careful threshold tuning
 - Speed controls may cause visual artifacts if tick rate exceeds render rate
+
+---
+
+## Status
+
+### Completed (Phase C)
+- **C1: Breakroom Zone** ✅ — ZoneType.BREAKROOM, worker pathfinding to breakroom tiles, recovery bonus, 'B' rendering
+- **C2: Driving Range Distance Markers** ✅ — numeric yardage display replacing uniform 'R' character
+- **C3: Pause & Speed Controls** ✅ — Space toggle, >/< speed adjust (0.5x-5.0x), sidebar indicator
+- **C4: Treasury Bankruptcy Handling** ✅ — BANKRUPTCY_THRESHOLD, GameOver component, stats screen, R to restart
+- **C5: Turf Passive Growth** ✅ — natural SPROUT→MATURE growth, MATURE→DIRT degradation, MAT passive wear
+- **C6: Headless Mode Enhancements** ✅ — --output flag, peak metrics, formatted summary
+
+All 118 tests pass.
+
+[checkpoint: a749316]
