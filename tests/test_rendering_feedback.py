@@ -46,8 +46,8 @@ class TestRenderingFeedback(unittest.TestCase):
         mapping = {
             core.ZoneType.HITTING_BAY: "H",
             core.ZoneType.PRO_SHOP: "S",
-            core.ZoneType.DRIVING_RANGE: "R",
-            core.ZoneType.MAINTENANCE: "M"
+            core.ZoneType.DRIVING_RANGE: "0",
+            core.ZoneType.BREAKROOM: "B"
         }
         
         for zone_type, char in mapping.items():

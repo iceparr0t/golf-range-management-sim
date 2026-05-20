@@ -48,7 +48,7 @@ class TestFatigueSystem(unittest.TestCase):
         self.assertGreater(worker.components[core.Fatigue].level, 0)
 
     def test_fatigue_decreases_when_idle(self):
-        """Verify that IDLE workers at base lose fatigue each tick."""
+        """Verify that IDLE workers on breakroom tiles lose fatigue each tick."""
         world = self._setup_world_with_worker(fatigue=50, state=core.WorkerState.IDLE)
 
         # Place worker at base position
@@ -56,6 +56,13 @@ class TestFatigueSystem(unittest.TestCase):
         worker.components[core.Position] = core.Position(
             x=constants.BASE_POS_X, y=constants.BASE_POS_Y
         )
+
+        # Create a breakroom tile at worker's position so they can recover
+        breakroom = world.new_entity()
+        breakroom.components[core.Position] = core.Position(
+            x=constants.BASE_POS_X, y=constants.BASE_POS_Y
+        )
+        breakroom.components[core.Zone] = core.Zone(zone_type=core.ZoneType.BREAKROOM)
 
         system = FatigueSystem()
         system.update(world)
