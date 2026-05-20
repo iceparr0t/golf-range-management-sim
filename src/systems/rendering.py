@@ -23,6 +23,13 @@ class RenderingSystem:
         
         # Sort by z_index so higher values are drawn last (on top)
         entities.sort(key=lambda e: e.components[core.Renderable].z_index)
+        # Find the left edge of all driving range zones for distance markers
+        driving_range_min_x = None
+        for entity in world.Q.all_of(components=[core.Position, core.Zone]):
+            if entity.components[core.Zone].zone_type == core.ZoneType.DRIVING_RANGE:
+                x = entity.components[core.Position].x
+                if driving_range_min_x is None or x < driving_range_min_x:
+                    driving_range_min_x = x
 
         for entity in entities:
             pos = entity.components[core.Position]
@@ -58,11 +65,15 @@ class RenderingSystem:
                             char = "S"
                             color = (200, 0, 200) # Magenta
                         elif zone_type == core.ZoneType.DRIVING_RANGE:
-                            char = "R"
+                            if driving_range_min_x is not None:
+                                distance = pos.x - driving_range_min_x
+                                char = str(distance % 10)
+                            else:
+                                char = "R"
                             color = (0, 220, 0)  # Bright Green
-                        elif zone_type == core.ZoneType.MAINTENANCE:
-                            char = "M"
-                            color = (150, 150, 150) # Gray
+                        elif zone_type == core.ZoneType.BREAKROOM:
+                            char = "B"
+                            color = (200, 180, 100) # Beige
                 else:
                     # Show progress indicator
                     percent = site.progress / site.effort
@@ -245,6 +256,26 @@ class UIRenderingSystem:
                     string="Rating: N/A",
                     fg=(150, 150, 150)
                 )
+        
+        # Pause/Speed display
+        if core.SimulationState in manager.components:
+            sim = manager.components[core.SimulationState]
+            if sim.paused:
+                root_console.print(
+                    x=constants.VIEWPORT_WIDTH + 1,
+                    y=14,
+                    string="** PAUSED **",
+                    fg=(255, 255, 0)
+                )
+            else:
+                root_console.print(
+                    x=constants.VIEWPORT_WIDTH + 1,
+                    y=14,
+                    string=f"Speed: {sim.speed:.1f}x",
+                    fg=(150, 150, 150)
+                )
+
+
 
         # Display Selection Details
         selected_entities = list(world.Q.all_of(components=[core.Selected, core.Position]))
@@ -350,6 +381,32 @@ class UIRenderingSystem:
                 )
                 y_offset += 1
 
+        # Game over overlay
+        if core.GameOver in manager.components:
+            go = manager.components[core.GameOver]
+
+            box_w = 30
+            box_h = 9
+            box_x = (constants.SCREEN_WIDTH - box_w) // 2
+            box_y = (constants.SCREEN_HEIGHT - box_h) // 2
+
+            # Draw filled box background
+            for dy in range(box_h):
+                for dx in range(box_w):
+                    root_console.rgb["bg"][box_y + dy, box_x + dx] = (30, 30, 30)
+                    root_console.rgb["fg"][box_y + dy, box_x + dx] = (200, 200, 200)
+
+            # Draw border
+            root_console.draw_frame(box_x, box_y, box_w, box_h, fg=(200, 50, 50), bg=(30, 30, 30))
+
+            # Draw text
+            cx = box_x + 2
+            root_console.print(cx, box_y + 1, "GAME OVER", fg=(255, 50, 50))
+            root_console.print(cx, box_y + 2, f"Ticks: {go.tick}", fg=(200, 200, 200))
+            root_console.print(cx, box_y + 3, f"Golfers Served: {go.golfers_served}", fg=(200, 200, 200))
+            root_console.print(cx, box_y + 4, f"Final Balance: ${go.final_balance}", fg=(255, 100, 100))
+            root_console.print(cx, box_y + 5, f"Avg Satisfaction: {go.avg_satisfaction:.1f}", fg=(200, 200, 200))
+            root_console.print(cx, box_y + 7, "R - Restart   Esc - Quit", fg=(150, 150, 150))
 
 class FloatingIndicatorSystem:
     """System responsible for aging and removing floating visual indicators."""

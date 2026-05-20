@@ -8,6 +8,9 @@ from src import constants
 class TurfSystem:
     """System responsible for turf growth cycles and wear accumulation."""
 
+    def __init__(self):
+        self._growth_tick = 0
+
     def update(self, world: tcod.ecs.World) -> None:
         """Update turf states and process wear from active sessions.
 
@@ -72,16 +75,37 @@ class TurfSystem:
         task.tags.add(tag)
 
     def _handle_growth(self, world: tcod.ecs.World) -> None:
-        """Handle periodic health/wear degradation or tick-based logic.
-        (Note: State transitions are handled by task finalization).
-
+        """Apply passive turf growth and degradation on a periodic interval.
+        
+        GRASS SPROUT: slowly gains health, transitions to MATURE at full health.
+        GRASS MATURE: slowly loses health, transitions to DIRT at zero health.
+        MAT: slowly accumulates wear over time.
+        
         Args:
             world: The TCOD ECS world.
         """
-        # Deferred: Passive turf degradation and natural grass growth without worker intervention
-        # was deferred to a future phase. Currently, only worker maintenance tasks (seeding,
-        # watering, mowing) trigger turf state changes.
-        pass
+        self._growth_tick += 1
+        if self._growth_tick % constants.PASSIVE_GROWTH_INTERVAL != 0:
+            return
+        
+        for entity in world.Q.all_of(components=[core.Position, core.Turf]):
+            turf = entity.components[core.Turf]
+            
+            if turf.turf_type == core.TurfType.GRASS:
+                if turf.state == core.TurfState.SPROUT:
+                    # Sprout grows toward maturity
+                    turf.health = min(constants.MAX_TURF_CONDITION, turf.health + constants.PASSIVE_SPROUT_GROWTH)
+                    if turf.health >= constants.MAX_TURF_CONDITION:
+                        turf.state = core.TurfState.MATURE
+                elif turf.state == core.TurfState.MATURE:
+                    # Mature grass slowly degrades
+                    turf.health = max(0, turf.health - constants.PASSIVE_MATURE_DEGRADATION)
+                    if turf.health <= 0:
+                        turf.state = core.TurfState.DIRT
+            
+            elif turf.turf_type == core.TurfType.MAT:
+                # Mats slowly accumulate wear
+                turf.wear = min(constants.MAX_TURF_CONDITION, turf.wear + constants.PASSIVE_MAT_WEAR)
 
     def _handle_wear(self, world: tcod.ecs.World) -> None:
         """Apply wear to turf tiles that are being used by golfers.

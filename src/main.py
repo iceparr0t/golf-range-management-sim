@@ -39,6 +39,7 @@ def init_world() -> tcod.ecs.World:
     manager.components[core.Treasury] = core.Treasury(balance=constants.INITIAL_TREASURY_BALANCE)
     manager.components[core.MessageLog] = core.MessageLog(messages=["Simulation Initialized."])
     manager.components[core.SatisfactionTracker] = core.SatisfactionTracker()
+    manager.components[core.SimulationState] = core.SimulationState(paused=False, speed=1.0)
     
     # Create a starting worker
     worker = world.new_entity()
@@ -203,6 +204,9 @@ def handle_selection_input(
         elif current_mode == core.BuildMode.DRIVING_RANGE:
             next_mode = core.BuildMode.COUNTER
             next_turf = None
+        elif current_mode == core.BuildMode.COUNTER:
+            next_mode = core.BuildMode.BREAKROOM
+            next_turf = None
         else:
             next_mode = core.BuildMode.HITTING_BAY_MAT
             next_turf = core.TurfType.MAT
@@ -304,6 +308,12 @@ def handle_selection_input(
             create_counter_sites(world, start_pos, cursor_pos)
         elif build_mode == core.BuildMode.DRIVING_RANGE:
             create_building_sites(world, start_pos, cursor_pos, core.ZoneType.DRIVING_RANGE)
+        elif build_mode == core.BuildMode.BREAKROOM:
+            create_building_sites(world, start_pos, cursor_pos, core.ZoneType.BREAKROOM)
+            # Set breakroom sites as complete immediately
+            for entity in world.Q.all_of(components=[core.Position, core.Zone, core.BuildingSite]):
+                if entity.components[core.Zone].zone_type == core.ZoneType.BREAKROOM:
+                    entity.components[core.BuildingSite] = core.BuildingSite(progress=100, effort=100)
         elif build_mode == core.BuildMode.PLACEABLE:
             placeable_type = manager.components.get(core.PlaceableType, core.PlaceableType.BALL_DISPENSER)
             placeable_pos = cursor_pos
@@ -340,11 +350,12 @@ def setup_tcod() -> tcod.tileset.Tileset:
     )
 
 
-def run_headless(ticks: int = 500) -> None:
+def run_headless(ticks: int = 500, output_path: str = None) -> None:
     """Run the simulation headlessly for a number of ticks without rendering.
 
     Args:
         ticks: Number of simulation ticks to run.
+        output_path: Optional file path to write results to.
     """
     world = init_world()
     rendering_system = rendering.RenderingSystem()
@@ -367,6 +378,9 @@ def run_headless(ticks: int = 500) -> None:
     logging_system = logging.LoggingSystem()
 
     manager = list(world.Q.all_of(tags=["manager"]))[0]
+    starting_balance = manager.components[core.Treasury].balance
+    peak_golfers = 0
+    peak_workers = 0
 
     for t in range(ticks):
         selection_system.update(world)
@@ -387,32 +401,99 @@ def run_headless(ticks: int = 500) -> None:
         satisfaction_system.update(world)
         golfer_needs_system.update(world)
 
+        # Track peak metrics
+        active_golfers = len(list(world.Q.all_of(tags=["golfer"])))
+        active_workers = len(list(world.Q.all_of(components=[core.Worker])))
+        peak_golfers = max(peak_golfers, active_golfers)
+        peak_workers = max(peak_workers, active_workers)
+
+        # Bankruptcy check
+        treasury = manager.components[core.Treasury]
+        if treasury.balance <= constants.BANKRUPTCY_THRESHOLD:
+            tracker = manager.components.get(core.SatisfactionTracker)
+            avg_sat = 0.0
+            golfers_served = 0
+            if tracker:
+                golfers_served = tracker.total_golfers
+                if tracker.total_golfers > 0:
+                    avg_sat = tracker.total_rating / tracker.total_golfers
+            manager.components[core.GameOver] = core.GameOver(
+                tick=t,
+                golfers_served=golfers_served,
+                final_balance=treasury.balance,
+                avg_satisfaction=avg_sat
+            )
+            break
+    # Gather final stats
     treasury = manager.components[core.Treasury]
     tracker = manager.components.get(core.SatisfactionTracker)
     workers = list(world.Q.all_of(components=[core.Worker]))
     golfers = list(world.Q.all_of(tags=["golfer"]))
+    final_balance = treasury.balance
+    net_change = final_balance - starting_balance
 
-    print(f"=== Headless Run Complete ({ticks} ticks) ===")
-    print(f"Treasury: ${treasury.balance}")
-    print(f"Workers: {len(workers)}")
-    print(f"Active golfers: {len(golfers)}")
-    if tracker and tracker.total_golfers > 0:
-        avg = tracker.total_rating / tracker.total_golfers
-        print(f"Avg satisfaction: {avg:.1f}/80")
+    # Check if game ended early due to bankruptcy
+    game_over = manager.components.get(core.GameOver)
+    if game_over:
+        simulated_ticks = game_over.tick
+        final_balance = game_over.final_balance
+        net_change = final_balance - starting_balance
+        golfers_served = game_over.golfers_served
+        avg_satisfaction = game_over.avg_satisfaction
+    else:
+        simulated_ticks = ticks
+        if tracker and tracker.total_golfers > 0:
+            avg_satisfaction = tracker.total_rating / tracker.total_golfers
+        else:
+            avg_satisfaction = 0.0
+        golfers_served = tracker.total_golfers if tracker else 0
+
+    # Build summary string
+    lines = []
+    lines.append("=" * 42)
+    lines.append("  Golf Range Management Sim \u2014 Headless Run")
+    lines.append("=" * 42)
+
+    lines.append(f"{'Ticks simulated:':<22}{simulated_ticks}")
+    lines.append(f"{'Final treasury:':<22}${final_balance}")
+    lines.append(f"{'Net change:':<22}${net_change:+,}")
+
+    workers_final = len(workers)
+    lines.append(f"{'Workers (final/peak):':<22}{workers_final} / {peak_workers}")
+    active_golfers_final = len(golfers)
+    lines.append(f"{'Golfers (active/peak):':<22}{active_golfers_final} / {peak_golfers}")
+    lines.append(f"{'Total golfers served:':<22}{golfers_served}")
+    lines.append(f"{'Avg satisfaction:':<22}{avg_satisfaction:.1f} / 80")
+
     if core.MessageLog in manager.components:
+        lines.append(f"{'Messages (last 5):':<22}")
         for msg in manager.components[core.MessageLog].messages[-5:]:
-            print(f"  {msg}")
+            lines.append(f"  {msg}")
+
+    if game_over:
+        lines.append("")
+        lines.append(f"*** BANKRUPT at tick {game_over.tick} ***")
+
+    lines.append("=" * 42)
+
+    summary_text = "\n".join(lines)
+    print(summary_text)
+
+    if output_path:
+        with open(output_path, 'w') as f:
+            f.write(summary_text + "\n")
 
 def main() -> None:
     """Main entry point - parses args and launches graphical or headless mode."""
     parser = argparse.ArgumentParser(description="Golf Range Management Sim")
     parser.add_argument("--headless", action="store_true", help="Run without display (simulation only)")
     parser.add_argument("--ticks", type=int, default=500, help="Number of ticks for headless mode (default: 500)")
+    parser.add_argument("--output", type=str, default=None, help="Write headless results to a file")
     parser.add_argument("--scale", type=int, default=constants.SCALE, help=f"Display scale factor (default: {constants.SCALE})")
     args = parser.parse_args()
 
     if args.headless:
-        run_headless(ticks=args.ticks)
+        run_headless(ticks=args.ticks, output_path=args.output)
         return
 
     # Setup the TCOD window
@@ -461,26 +542,47 @@ def main() -> None:
             root_console.clear()
             viewport_console.clear()
             
-            # Update systems
-            selection_system.update(world)
-            golfer_spawn_system.update(world)
-            golfer_ai_system.update(world)
-            task_assignment_system.update(world)
-            construction_system.update(world)
-            turf_system.update(world)
-            validation_system.update(world)
-            ball_collection_system.update(world)
-            placeable_system.update(world)
-            floating_indicator_system.update(world)
-            movement_system.update(world)
-            fatigue_system.update(world)
-            economy_system.update(world)
-            wage_system.update(world)
-            session_system.update(world)
-            golfer_ai.cleanup_destroyed_entities(world)
-            satisfaction_system.update(world)
-            golfer_needs_system.update(world)
-            
+            # Update systems (skipped when paused)
+            if not sim_state.paused:
+                selection_system.update(world)
+                golfer_spawn_system.update(world)
+                golfer_ai_system.update(world)
+                task_assignment_system.update(world)
+                construction_system.update(world)
+                turf_system.update(world)
+                validation_system.update(world)
+                ball_collection_system.update(world)
+                placeable_system.update(world)
+                floating_indicator_system.update(world)
+                movement_system.update(world)
+                fatigue_system.update(world)
+                economy_system.update(world)
+                wage_system.update(world)
+                session_system.update(world)
+                golfer_ai.cleanup_destroyed_entities(world)
+                satisfaction_system.update(world)
+                golfer_needs_system.update(world)
+                tick += 1
+
+                # Bankruptcy check
+                if core.GameOver not in manager.components:
+                    treasury = manager.components[core.Treasury]
+                    if treasury.balance <= constants.BANKRUPTCY_THRESHOLD:
+                        # Populate game over stats
+                        tracker = manager.components.get(core.SatisfactionTracker)
+                        avg_sat = 0.0
+                        golfers_served = 0
+                        if tracker:
+                            golfers_served = tracker.total_golfers
+                            if tracker.total_golfers > 0:
+                                avg_sat = tracker.total_rating / tracker.total_golfers
+                        manager.components[core.GameOver] = core.GameOver(
+                            tick=tick,
+                            golfers_served=golfers_served,
+                            final_balance=treasury.balance,
+                            avg_satisfaction=avg_sat
+                        )
+                        sim_state.paused = True
             # Render world to viewport
             rendering_system.update(world, viewport_console)
             
@@ -498,14 +600,25 @@ def main() -> None:
             # Blit viewport to root
             viewport_console.blit(root_console, 0, 0)
             
-            tick += 1
-            
             context.present(root_console)
             
-            for event in tcod.event.wait(0.1): # Wait with timeout to allow auto-ticks
+            for event in tcod.event.wait(max(0.01, constants.BASE_TICK_INTERVAL / sim_state.speed)):
                 if isinstance(event, tcod.event.Quit):
                     raise SystemExit()
                 elif isinstance(event, tcod.event.KeyDown):
+                    # Game over input handling
+                    if core.GameOver in manager.components:
+                        if event.sym == tcod.event.KeySym.R:
+                            # Restart: re-initialize world
+                            world = init_world()
+                            cursor = list(world.Q.all_of(tags=["cursor"]))[0]
+                            manager = list(world.Q.all_of(tags=["manager"]))[0]
+                            sim_state = manager.components[core.SimulationState]
+                            tick = 0
+                            continue
+                        if event.sym == tcod.event.KeySym.ESCAPE:
+                            raise SystemExit()
+                        continue  # Ignore all other input during game over
                     if event.sym == tcod.event.KeySym.ESCAPE:
                         raise SystemExit()
                     # Save/Load
@@ -521,8 +634,19 @@ def main() -> None:
                             world = save_load.load_world(save_path)
                             cursor = list(world.Q.all_of(tags=["cursor"]))[0]
                             manager = list(world.Q.all_of(tags=["manager"]))[0]
+                            sim_state = manager.components[core.SimulationState]
                             if core.MessageLog in manager.components:
                                 manager.components[core.MessageLog].messages.append("Game loaded.")
+                        continue
+                    # Pause/Speed controls
+                    if event.sym == tcod.event.KeySym.SPACE:
+                        sim_state.paused = not sim_state.paused
+                        continue
+                    if event.sym == tcod.event.KeySym.PERIOD:
+                        sim_state.speed = min(constants.MAX_SPEED, sim_state.speed + constants.SPEED_STEP)
+                        continue
+                    if event.sym == tcod.event.KeySym.COMMA:
+                        sim_state.speed = max(constants.MIN_SPEED, sim_state.speed - constants.SPEED_STEP)
                         continue
                     # Handle cursor movement
                     cursor.components[core.Position] = handle_cursor_movement(

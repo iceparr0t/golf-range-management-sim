@@ -12,16 +12,27 @@ class FatigueSystem:
         """Update fatigue for all workers based on their state.
 
         BUSY/MOVING: gain fatigue
-        IDLE at base: recover fatigue
-        NEEDS_REST: mark for recovery
+        IDLE on breakroom: recover fatigue faster
+        NEEDS_REST: mark for recovery or pathfind to breakroom
 
         Args:
             world: The ECS world.
         """
+        # Cache breakroom tile positions for O(1) lookup
+        breakroom_positions = []
+        for entity in world.Q.all_of(components=[core.Position, core.Zone]):
+            zone = entity.components[core.Zone]
+            if zone.zone_type == core.ZoneType.BREAKROOM:
+                pos = entity.components[core.Position]
+                breakroom_positions.append((pos.x, pos.y))
+        breakroom_set = set(breakroom_positions)
+
         for entity in list(world.Q.all_of(components=[core.Worker, core.Fatigue, core.Position])):
             worker = entity.components[core.Worker]
             fatigue = entity.components[core.Fatigue]
             pos = entity.components[core.Position]
+
+            on_breakroom = (pos.x, pos.y) in breakroom_set
 
             if worker.state in (core.WorkerState.BUSY, core.WorkerState.MOVING):
                 fatigue.level = min(
@@ -32,21 +43,38 @@ class FatigueSystem:
                     worker.state = core.WorkerState.NEEDS_REST
 
             elif worker.state == core.WorkerState.IDLE:
-                at_base = (
-                    pos.x == constants.BASE_POS_X
-                    and pos.y == constants.BASE_POS_Y
-                )
-                if at_base and fatigue.level > 0:
-                    fatigue.level = max(0, fatigue.level - constants.FATIGUE_RECOVERY_RATE)
-                    if fatigue.level == 0 and core.Task not in entity.components:
+                if on_breakroom and fatigue.level > 0:
+                    recovery_rate = constants.FATIGUE_RECOVERY_RATE + constants.BREAKROOM_FATIGUE_RECOVERY_BONUS
+                    fatigue.level = max(0, fatigue.level - recovery_rate)
+                    if fatigue.level == 0:
+                        # Clean up stale breakroom navigation task
+                        if core.Task in entity.components:
+                            task = entity.components[core.Task]
+                            if task.target_x == pos.x and task.target_y == pos.y:
+                                del entity.components[core.Task]
                         worker.state = core.WorkerState.IDLE
 
             elif worker.state == core.WorkerState.NEEDS_REST:
-                at_base = (
-                    pos.x == constants.BASE_POS_X
-                    and pos.y == constants.BASE_POS_Y
-                )
-                if at_base:
-                    fatigue.level = max(0, fatigue.level - constants.FATIGUE_RECOVERY_RATE)
-                    if fatigue.level == 0 and core.Task not in entity.components:
+                if on_breakroom:
+                    recovery_rate = constants.FATIGUE_RECOVERY_RATE + constants.BREAKROOM_FATIGUE_RECOVERY_BONUS
+                    fatigue.level = max(0, fatigue.level - recovery_rate)
+                    if fatigue.level == 0:
+                        # Clean up stale breakroom navigation task
+                        if core.Task in entity.components:
+                            task = entity.components[core.Task]
+                            if task.target_x == pos.x and task.target_y == pos.y:
+                                del entity.components[core.Task]
                         worker.state = core.WorkerState.IDLE
+                elif core.Task not in entity.components:
+                    # Assign task to nearest breakroom
+                    if breakroom_positions:
+                        nearest = min(
+                            breakroom_positions,
+                            key=lambda bp: max(abs(bp[0] - pos.x), abs(bp[1] - pos.y))
+                        )
+                        entity.components[core.Task] = core.Task(
+                            target_x=nearest[0],
+                            target_y=nearest[1],
+                            reach=0
+                        )
+                        worker.state = core.WorkerState.MOVING
