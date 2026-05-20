@@ -4,6 +4,7 @@ import tcod
 import tcod.ecs
 from typing import Tuple
 from src.components import core
+from src.systems.placeables import PlaceableSystem
 from src import constants
 
 
@@ -35,6 +36,15 @@ class RenderingSystem:
             if core.Turf in entity.components:
                 char, color = self._get_turf_render_data(entity.components[core.Turf])
             
+            elif core.Placeable in entity.components:
+                placeable = entity.components[core.Placeable]
+                char = PlaceableSystem.get_render_char(placeable.placeable_type)
+                color = {
+                    core.PlaceableType.BALL_DISPENSER: (0, 200, 200),
+                    core.PlaceableType.BALL_WASHER: (150, 150, 255),
+                    core.PlaceableType.BENCH: (139, 90, 43),
+                }.get(placeable.placeable_type, (200, 200, 200))
+
             elif core.BuildingSite in entity.components:
                 site = entity.components[core.BuildingSite]
                 if site.is_complete:
@@ -48,8 +58,8 @@ class RenderingSystem:
                             char = "S"
                             color = (200, 0, 200) # Magenta
                         elif zone_type == core.ZoneType.DRIVING_RANGE:
-                            char = "D"
-                            color = (0, 150, 0) # Dark Green
+                            char = "R"
+                            color = (0, 220, 0)  # Bright Green
                         elif zone_type == core.ZoneType.MAINTENANCE:
                             char = "M"
                             color = (150, 150, 150) # Gray
@@ -133,11 +143,17 @@ class UIRenderingSystem:
         
         if core.Treasury in manager.components:
             balance = manager.components[core.Treasury].balance
+            if balance < 0:
+                balance_color = (255, 50, 50)
+            elif balance < 100:
+                balance_color = (255, 200, 0)
+            else:
+                balance_color = (0, 255, 0)
             root_console.print(
                 x=constants.VIEWPORT_WIDTH + 1,
                 y=4,
                 string=f"Funds: ${balance}",
-                fg=(0, 255, 0)
+                fg=balance_color
             )
 
         # Display Build Mode
@@ -158,12 +174,21 @@ class UIRenderingSystem:
             string=f"Turf: {turf_type.name}",
             fg=(0, 200, 255)
         )
-        root_console.print(
-            x=constants.VIEWPORT_WIDTH + 1,
-            y=8,
-            string="(T)urf (C)ounter",
-            fg=(150, 150, 150)
-        )
+        if build_mode == core.BuildMode.PLACEABLE:
+            pt = manager.components.get(core.PlaceableType, core.PlaceableType.BALL_DISPENSER)
+            root_console.print(
+                x=constants.VIEWPORT_WIDTH + 1,
+                y=8,
+                string=f"Place: {pt.name}",
+                fg=(0, 200, 200)
+            )
+        else:
+            root_console.print(
+                x=constants.VIEWPORT_WIDTH + 1,
+                y=8,
+                string="(T)urf (C)ounter (R)ange",
+                fg=(150, 150, 150)
+            )
         root_console.print(
             x=constants.VIEWPORT_WIDTH + 1,
             y=9,
@@ -171,13 +196,63 @@ class UIRenderingSystem:
             fg=(200, 200, 0)
         )
 
+        # Pricing controls
+        if core.Treasury in manager.components:
+            treasury = manager.components[core.Treasury]
+            root_console.print(
+                x=constants.VIEWPORT_WIDTH + 1,
+                y=10,
+                string=f"Bucket: ${treasury.bucket_price} (+/-)",
+                fg=(200, 200, 200)
+            )
+            root_console.print(
+                x=constants.VIEWPORT_WIDTH + 1,
+                y=11,
+                string=f"Premium: ${treasury.premium_price} ([/])",
+                fg=(200, 200, 200)
+            )
+
+        worker_count = len(list(world.Q.all_of(components=[core.Worker])))
+        root_console.print(
+            x=constants.VIEWPORT_WIDTH + 1,
+            y=12,
+            string=f"Staff: {worker_count} (${worker_count * constants.WORKER_DAILY_WAGE}/cycle)",
+            fg=(200, 200, 200)
+        )
+
+        # Satisfaction rating
+        if core.SatisfactionTracker in manager.components:
+            tracker = manager.components[core.SatisfactionTracker]
+            if tracker.total_golfers > 0:
+                avg = tracker.total_rating / tracker.total_golfers
+                if avg >= 60:
+                    stars = int(avg / 20)
+                    rating_str = "★" * min(stars, 5) + "☆" * (5 - min(stars, 5))
+                elif avg >= 30:
+                    rating_str = "★★★☆☆"
+                else:
+                    rating_str = "★★☆☆☆"
+                root_console.print(
+                    x=constants.VIEWPORT_WIDTH + 1,
+                    y=13,
+                    string=f"Rating: {rating_str}",
+                    fg=(255, 215, 0)
+                )
+            else:
+                root_console.print(
+                    x=constants.VIEWPORT_WIDTH + 1,
+                    y=13,
+                    string="Rating: N/A",
+                    fg=(150, 150, 150)
+                )
+
         # Display Selection Details
         selected_entities = list(world.Q.all_of(components=[core.Selected, core.Position]))
         if selected_entities:
             entity = selected_entities[0]
             pos = entity.components[core.Position]
             
-            y_start = 7
+            y_start = 15
             root_console.print(
                 x=constants.VIEWPORT_WIDTH + 1,
                 y=y_start,
@@ -197,13 +272,23 @@ class UIRenderingSystem:
                 state = entity.components[core.Worker].state.name
                 root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset, string=f"Type: Staff", fg=(0, 255, 255))
                 root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+1, string=f"State: {state}", fg=(200, 200, 200))
-                y_offset += 3
-            
+                if core.Fatigue in entity.components:
+                    fatigue = entity.components[core.Fatigue]
+                    root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+2, string=f"Fatigue: {int(fatigue.level)}/{constants.FATIGUE_MAX}", fg=(200, 200, 200))
+                y_offset += 4
             if core.Golfer in entity.components:
                 state = entity.components[core.Golfer].state.name
                 root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset, string=f"Type: Golfer", fg=(255, 255, 255))
                 root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+1, string=f"State: {state}", fg=(200, 200, 200))
-                y_offset += 3
+                if core.Fatigue in entity.components:
+                    fatigue = entity.components[core.Fatigue]
+                    root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+2, string=f"Fatigue: {int(fatigue.level)}/{constants.FATIGUE_MAX}", fg=(200, 200, 200))
+                if core.GolferNeeds in entity.components:
+                    needs = entity.components[core.GolferNeeds]
+                    y_offset += 1
+                    root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset, string=f"Thirst: {int(needs.thirst)}%", fg=(100, 150, 255))
+                    y_offset += 1
+                y_offset += 4
 
             if core.BuildingSite in entity.components:
                 site = entity.components[core.BuildingSite]
@@ -221,6 +306,12 @@ class UIRenderingSystem:
                 else:
                     root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+2, string=f"Wear: {turf.wear}%", fg=(200, 200, 200))
                 y_offset += 4
+
+            if core.BallPile in entity.components:
+                pile = entity.components[core.BallPile]
+                max_cap = pile.max_capacity if pile.max_capacity > 0 else constants.BALL_PILE_MAX
+                root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset, string=f"Balls: {pile.count}/{max_cap}", fg=(200, 200, 100))
+                y_offset += 1
 
             # Display active tags
             if entity.tags:

@@ -18,17 +18,57 @@ class GolferSpawnSystem:
         self.interval = interval
         self.ticks_until_spawn = interval
 
+    def get_adjusted_interval(self, world: tcod.ecs.World, base_interval: int) -> int:
+        """Adjust spawn interval based on average satisfaction.
+
+        High satisfaction → more frequent spawns (lower interval).
+        Low satisfaction → less frequent spawns (higher interval).
+
+        Args:
+            world: The ECS world.
+            base_interval: The base spawn interval.
+
+        Returns:
+            The adjusted spawn interval.
+        """
+        manager_list = list(world.Q.all_of(tags=["manager"]))
+        if not manager_list:
+            return base_interval
+
+        manager = manager_list[0]
+
+        if core.SatisfactionTracker not in manager.components:
+            return base_interval
+
+        tracker = manager.components[core.SatisfactionTracker]
+        if tracker.total_golfers == 0:
+            return base_interval
+
+        avg_rating = tracker.total_rating / tracker.total_golfers
+
+        # Rating is 0-80 scale. Target ~40 is "good".
+        # At avg 40, use base. Above 40 = shorter interval, below 40 = longer.
+        # Clamp adjustment to 0.5x-2.0x of base interval.
+        if avg_rating >= 40:
+            multiplier = max(0.5, 1.0 - ((avg_rating - 40) / 100))
+        else:
+            multiplier = min(2.0, 1.0 + ((40 - avg_rating) / 40))
+
+        return max(10, int(base_interval * multiplier))
+
     def update(self, world: tcod.ecs.World) -> None:
-        """Attempt to spawn a golfer.
+        """Attempt to spawn a golfer with satisfaction-adjusted interval.
 
         Args:
             world: The TCOD ECS world.
         """
         self.ticks_until_spawn -= 1
-        
+
+        adjusted = self.get_adjusted_interval(world, self.interval)
+
         if self.ticks_until_spawn <= 0:
             self._spawn_golfer(world)
-            self.ticks_until_spawn = self.interval
+            self.ticks_until_spawn = adjusted
 
     def _spawn_golfer(self, world: tcod.ecs.World) -> None:
         """Create a new golfer entity at the map edge.
@@ -44,6 +84,7 @@ class GolferSpawnSystem:
             char="G", color=(255, 255, 255), z_index=15
         )
         golfer.components[core.Golfer] = core.Golfer(state=core.GolferState.ENTERING)
+        golfer.components[core.GolferNeeds] = core.GolferNeeds(thirst=random.randint(0, 100))
         golfer.tags.add("golfer")
 
 
@@ -88,7 +129,7 @@ class GolferAISystem:
             maintenance_positions.add((p.x, p.y))
 
         bays = list(world.Q.all_of(components=[core.Position, core.Zone]).none_of(tags=["occupied"]))
-        hitting_bays = [b for b in bays if b.components[core.Zone].zone_type == core.ZoneType.HITTING_BAY]
+        hitting_bays = [b for b in bays if b.components[core.Zone].zone_type in (core.ZoneType.HITTING_BAY, core.ZoneType.DRIVING_RANGE)]
         
         usable_bays = []
         for bay in hitting_bays:
@@ -159,7 +200,7 @@ class GolferAISystem:
             maintenance_positions.add((p.x, p.y))
 
         bays = list(world.Q.all_of(components=[core.Position, core.Zone]).none_of(tags=["occupied"]))
-        hitting_bays = [b for b in bays if b.components[core.Zone].zone_type == core.ZoneType.HITTING_BAY]
+        hitting_bays = [b for b in bays if b.components[core.Zone].zone_type in (core.ZoneType.HITTING_BAY, core.ZoneType.DRIVING_RANGE)]
         
         # Filter by Usability (only MATURE grass or MAT, and finished/no-tasks)
         usable_bays = []
@@ -293,7 +334,19 @@ class EconomySystem:
                         continue # Wait for staff
 
                 # Process Payment
-                amount = constants.BALL_BUCKET_PRICE if trans_type == core.TransactionType.BALLS else constants.PREMIUM_ITEM_PRICE
+                # Check if golfer is using a driving range bay (higher price)
+                is_driving_range = False
+                if core.UsageTimer in entity.relation_tag:
+                    bay = entity.relation_tag[core.UsageTimer]
+                    if core.Zone in bay.components and bay.components[core.Zone].zone_type == core.ZoneType.DRIVING_RANGE:
+                        is_driving_range = True
+
+                if is_driving_range:
+                    amount = constants.DRIVING_RANGE_PRICE
+                elif trans_type == core.TransactionType.BALLS:
+                    amount = treasury.bucket_price
+                else:
+                    amount = treasury.premium_price
                 treasury.balance += amount
                 entity.tags.add("paid")
                 entity.components[core.Golfer].state = core.GolferState.PAYING
@@ -336,7 +389,12 @@ class SessionSystem:
                     continue
 
                 if core.UsageTimer not in entity.components:
-                    entity.components[core.UsageTimer] = core.UsageTimer(remaining=constants.GOLFER_HITTING_DURATION)
+                    duration = constants.GOLFER_HITTING_DURATION
+                    if core.UsageTimer in entity.relation_tag:
+                        bay = entity.relation_tag[core.UsageTimer]
+                        if core.Zone in bay.components and bay.components[core.Zone].zone_type == core.ZoneType.DRIVING_RANGE:
+                            duration = constants.DRIVING_RANGE_DURATION
+                    entity.components[core.UsageTimer] = core.UsageTimer(remaining=duration)
                 
                 timer = entity.components[core.UsageTimer]
                 if timer.remaining > 0:

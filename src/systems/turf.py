@@ -78,8 +78,9 @@ class TurfSystem:
         Args:
             world: The TCOD ECS world.
         """
-        # Currently, grass doesn't 'grow' by itself; it requires worker tasks.
-        # We can use this for passive degradation if needed later.
+        # Deferred: Passive turf degradation and natural grass growth without worker intervention
+        # was deferred to a future phase. Currently, only worker maintenance tasks (seeding,
+        # watering, mowing) trigger turf state changes.
         pass
 
     def _handle_wear(self, world: tcod.ecs.World) -> None:

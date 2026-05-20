@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from enum import Enum, auto
 from typing import Tuple, List
+from src import constants
 
 
 class WorkerState(Enum):
@@ -10,6 +11,7 @@ class WorkerState(Enum):
     IDLE = auto()
     MOVING = auto()
     BUSY = auto()
+    NEEDS_REST = auto()
 
 
 class GolferState(Enum):
@@ -18,6 +20,7 @@ class GolferState(Enum):
     PAYING = auto()
     HITTING = auto()
     LEAVING = auto()
+    SECONDARY_PURCHASE = auto()
 
 
 class ZoneType(Enum):
@@ -50,15 +53,35 @@ class Worker:
 
 
 @dataclass
+class Fatigue:
+    """Component for tracking worker fatigue level."""
+    level: float = 0.0
+
+
+@dataclass
 class Golfer:
     """Component for entities that act as golfers in the simulation."""
     state: GolferState = GolferState.ENTERING
 
 
 @dataclass
+class GolferNeeds:
+    """Component for tracking golfer secondary needs."""
+    thirst: float = 0.0
+    purchased_secondary: bool = False
+
+
+@dataclass
 class UsageTimer:
     """Component for tracking remaining time for a service (e.g., hitting balls)."""
     remaining: int
+
+
+@dataclass
+class BallPile:
+    """Component for tracking accumulated balls at a hitting bay."""
+    count: int = 0
+    max_capacity: int = constants.BALL_PILE_MAX
 
 
 @dataclass(frozen=True)
@@ -92,23 +115,25 @@ class SelectionStart:
     """Component tagging the start position of a rectangular selection."""
     pos: Position
 
-
-@dataclass(frozen=True)
-class SelectionEnd:
-    """Component tagging the end position of a rectangular selection."""
-    pos: Position
-
-
 @dataclass
 class Treasury:
     """Component for tracking financial balance."""
     balance: int = 0
+    bucket_price: int = 15
+    premium_price: int = 50
 
 
 @dataclass
 class MessageLog:
     """Component for storing a sequence of UI event messages."""
     messages: List[str]
+
+
+@dataclass
+class SatisfactionTracker:
+    """Component for tracking cumulative golfer satisfaction ratings."""
+    total_rating: float = 0.0
+    total_golfers: int = 0
 
 
 class TransactionType(Enum):
@@ -122,6 +147,15 @@ class BuildMode(Enum):
     HITTING_BAY_MAT = auto()
     HITTING_BAY_GRASS = auto()
     COUNTER = auto()
+    PLACEABLE = auto()
+    DRIVING_RANGE = auto()
+
+
+class PlaceableType(Enum):
+    """Enum representing types of placeable objects."""
+    BALL_DISPENSER = auto()
+    BALL_WASHER = auto()
+    BENCH = auto()
 
 
 @dataclass
@@ -146,6 +180,13 @@ class Counter:
     """Component for counter objects within a Pro Shop."""
 
 
+@dataclass
+class Placeable:
+    """Component for placeable facility objects."""
+    placeable_type: PlaceableType
+    operational: bool = True
+
+
 class Selected:
     """Tag component for entities currently selected by the player."""
 
@@ -163,7 +204,6 @@ class TurfState(Enum):
     MATURE = auto()
 
 
-from src import constants
 
 @dataclass
 class Turf:
