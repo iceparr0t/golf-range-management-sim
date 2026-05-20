@@ -49,6 +49,7 @@ def init_world() -> tcod.ecs.World:
     )
     worker.components[core.Worker] = core.Worker(state=core.WorkerState.IDLE)
     worker.components[core.Fatigue] = core.Fatigue(level=0)
+    worker.components[core.WorkerSkill] = core.WorkerSkill(level=1, experience=0.0)
     
     # Create the player cursor
     cursor = world.new_entity()
@@ -235,6 +236,7 @@ def handle_selection_input(
             )
             new_worker.components[core.Worker] = core.Worker(state=core.WorkerState.IDLE)
             new_worker.components[core.Fatigue] = core.Fatigue(level=0)
+            new_worker.components[core.WorkerSkill] = core.WorkerSkill(level=1, experience=0.0)
             new_worker.components[core.Renderable] = core.Renderable(
                 char="W", color=(0, 255, 255), z_index=10
             )
@@ -524,6 +526,7 @@ def main() -> None:
     # Identify key entities
     cursor = list(world.Q.all_of(tags=["cursor"]))[0]
     manager = list(world.Q.all_of(tags=["manager"]))[0]
+    sim_state = manager.components[core.SimulationState]
     
     tick = 0
     with tcod.context.new(

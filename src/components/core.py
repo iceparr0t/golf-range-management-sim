@@ -23,6 +23,13 @@ class GolferState(Enum):
     SECONDARY_PURCHASE = auto()
 
 
+class GolferSkill(Enum):
+    """Enum representing golfer skill/experience level."""
+    BEGINNER = auto()
+    INTERMEDIATE = auto()
+    PRO = auto()
+
+
 class ZoneType(Enum):
     """Enum representing types of functional zones."""
     HITTING_BAY = auto()
@@ -59,9 +66,17 @@ class Fatigue:
 
 
 @dataclass
+class WorkerSkill:
+    """Component for tracking worker skill level and experience."""
+    level: int = 1
+    experience: float = 0.0
+
+
+@dataclass
 class Golfer:
     """Component for entities that act as golfers in the simulation."""
     state: GolferState = GolferState.ENTERING
+    skill: GolferSkill = GolferSkill.BEGINNER
 
 
 @dataclass
@@ -193,6 +208,9 @@ class Placeable:
     """Component for placeable facility objects."""
     placeable_type: PlaceableType
     operational: bool = True
+    ball_count: int = 50
+    max_balls: int = 50
+    condition: float = 100.0
 
 
 class Selected:

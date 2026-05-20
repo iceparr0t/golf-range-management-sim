@@ -67,6 +67,132 @@ class TestPlaceables(unittest.TestCase):
         for ptype, char in expected.items():
             self.assertEqual(PlaceableSystem.get_render_char(ptype), char)
 
+    def test_dispenser_depletion(self):
+        """Verify that a dispenser near a hitting bay loses balls."""
+        world = tcod.ecs.World()
+        manager = world.new_entity()
+        manager.tags.add("manager")
+        manager.components[core.Treasury] = core.Treasury(balance=1000)
+
+        bay = world.new_entity()
+        bay.components[core.Position] = core.Position(x=20, y=20)
+        bay.components[core.Zone] = core.Zone(zone_type=core.ZoneType.HITTING_BAY)
+
+        dispenser = world.new_entity()
+        dispenser.components[core.Position] = core.Position(x=20, y=18)
+        dispenser.components[core.Placeable] = core.Placeable(
+            placeable_type=core.PlaceableType.BALL_DISPENSER,
+            ball_count=15,
+            max_balls=15
+        )
+
+        golfer = world.new_entity()
+        golfer.components[core.Position] = core.Position(x=19, y=20)
+        golfer.components[core.Golfer] = core.Golfer(state=core.GolferState.HITTING)
+        golfer.components[core.UsageTimer] = core.UsageTimer(remaining=100)
+        golfer.relation_tag[core.UsageTimer] = bay
+
+        system = PlaceableSystem()
+        for _ in range(10):
+            system.update(world)
+
+        placeable = dispenser.components[core.Placeable]
+        self.assertLess(placeable.ball_count, 15)
+        self.assertTrue(placeable.operational)
+
+    def test_dispenser_goes_non_operational_when_empty(self):
+        """Verify that an empty dispenser becomes non-operational."""
+        world = tcod.ecs.World()
+        manager = world.new_entity()
+        manager.tags.add("manager")
+        manager.components[core.Treasury] = core.Treasury(balance=1000)
+
+        bay = world.new_entity()
+        bay.components[core.Position] = core.Position(x=20, y=20)
+        bay.components[core.Zone] = core.Zone(zone_type=core.ZoneType.HITTING_BAY)
+
+        dispenser = world.new_entity()
+        dispenser.components[core.Position] = core.Position(x=20, y=18)
+        dispenser.components[core.Placeable] = core.Placeable(
+            placeable_type=core.PlaceableType.BALL_DISPENSER,
+            ball_count=1,
+            max_balls=5
+        )
+
+        golfer = world.new_entity()
+        golfer.components[core.Position] = core.Position(x=19, y=20)
+        golfer.components[core.Golfer] = core.Golfer(state=core.GolferState.HITTING)
+        golfer.components[core.UsageTimer] = core.UsageTimer(remaining=100)
+        golfer.relation_tag[core.UsageTimer] = bay
+
+        system = PlaceableSystem()
+        for _ in range(5):
+            system.update(world)
+
+        placeable = dispenser.components[core.Placeable]
+        self.assertEqual(placeable.ball_count, 0)
+        self.assertFalse(placeable.operational)
+
+    def test_washer_degradation(self):
+        """Verify that a washer near a hitting bay degrades."""
+        world = tcod.ecs.World()
+        manager = world.new_entity()
+        manager.tags.add("manager")
+        manager.components[core.Treasury] = core.Treasury(balance=1000)
+
+        bay = world.new_entity()
+        bay.components[core.Position] = core.Position(x=20, y=20)
+        bay.components[core.Zone] = core.Zone(zone_type=core.ZoneType.HITTING_BAY)
+
+        washer = world.new_entity()
+        washer.components[core.Position] = core.Position(x=20, y=18)
+        washer.components[core.Placeable] = core.Placeable(
+            placeable_type=core.PlaceableType.BALL_WASHER,
+            condition=100.0
+        )
+
+        golfer = world.new_entity()
+        golfer.components[core.Position] = core.Position(x=19, y=20)
+        golfer.components[core.Golfer] = core.Golfer(state=core.GolferState.HITTING)
+        golfer.components[core.UsageTimer] = core.UsageTimer(remaining=100)
+        golfer.relation_tag[core.UsageTimer] = bay
+
+        system = PlaceableSystem()
+        for _ in range(5):
+            system.update(world)
+
+        self.assertLess(washer.components[core.Placeable].condition, 100.0)
+
+    def test_washer_goes_non_operational_below_threshold(self):
+        """Verify that a degraded washer becomes non-operational."""
+        world = tcod.ecs.World()
+        manager = world.new_entity()
+        manager.tags.add("manager")
+        manager.components[core.Treasury] = core.Treasury(balance=1000)
+
+        bay = world.new_entity()
+        bay.components[core.Position] = core.Position(x=20, y=20)
+        bay.components[core.Zone] = core.Zone(zone_type=core.ZoneType.HITTING_BAY)
+
+        washer = world.new_entity()
+        washer.components[core.Position] = core.Position(x=20, y=18)
+        washer.components[core.Placeable] = core.Placeable(
+            placeable_type=core.PlaceableType.BALL_WASHER,
+            condition=55.0
+        )
+
+        golfer = world.new_entity()
+        golfer.components[core.Position] = core.Position(x=19, y=20)
+        golfer.components[core.Golfer] = core.Golfer(state=core.GolferState.HITTING)
+        golfer.components[core.UsageTimer] = core.UsageTimer(remaining=100)
+        golfer.relation_tag[core.UsageTimer] = bay
+
+        system = PlaceableSystem()
+        for _ in range(100):
+            system.update(world)
+
+        self.assertFalse(washer.components[core.Placeable].operational)
+
 
 if __name__ == '__main__':
     unittest.main()

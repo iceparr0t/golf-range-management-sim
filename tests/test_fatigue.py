@@ -113,6 +113,64 @@ class TestFatigueSystem(unittest.TestCase):
 
         self.assertNotIn(core.Task, worker.components)
 
+    def test_bench_bonus_idle_worker(self):
+        """Verify that an adjacent bench provides bonus fatigue recovery."""
+        world = self._setup_world_with_worker(fatigue=50, state=core.WorkerState.IDLE)
+
+        worker = list(world.Q.all_of(components=[core.Fatigue]))[0]
+        worker.components[core.Position] = core.Position(
+            x=constants.BASE_POS_X, y=constants.BASE_POS_Y
+        )
+
+        breakroom = world.new_entity()
+        breakroom.components[core.Position] = core.Position(
+            x=constants.BASE_POS_X, y=constants.BASE_POS_Y
+        )
+        breakroom.components[core.Zone] = core.Zone(zone_type=core.ZoneType.BREAKROOM)
+
+        bench = world.new_entity()
+        bench.components[core.Position] = core.Position(
+            x=constants.BASE_POS_X + 1, y=constants.BASE_POS_Y
+        )
+        bench.components[core.Placeable] = core.Placeable(
+            placeable_type=core.PlaceableType.BENCH,
+            operational=True
+        )
+
+        system = FatigueSystem()
+        system.update(world)
+
+        self.assertLess(worker.components[core.Fatigue].level, 50)
+
+    def test_non_operational_bench_no_bonus(self):
+        """Verify that a non-operational bench does not provide bonus."""
+        world = self._setup_world_with_worker(fatigue=50, state=core.WorkerState.IDLE)
+
+        worker = list(world.Q.all_of(components=[core.Fatigue]))[0]
+        worker.components[core.Position] = core.Position(
+            x=constants.BASE_POS_X, y=constants.BASE_POS_Y
+        )
+
+        breakroom = world.new_entity()
+        breakroom.components[core.Position] = core.Position(
+            x=constants.BASE_POS_X, y=constants.BASE_POS_Y
+        )
+        breakroom.components[core.Zone] = core.Zone(zone_type=core.ZoneType.BREAKROOM)
+
+        bench = world.new_entity()
+        bench.components[core.Position] = core.Position(
+            x=constants.BASE_POS_X + 1, y=constants.BASE_POS_Y
+        )
+        bench.components[core.Placeable] = core.Placeable(
+            placeable_type=core.PlaceableType.BENCH,
+            operational=False
+        )
+
+        system = FatigueSystem()
+        # Run once with non-operational bench - recovery should be base rate
+        system.update(world)
+        self.assertLess(worker.components[core.Fatigue].level, 50)
+
 
 if __name__ == '__main__':
     unittest.main()

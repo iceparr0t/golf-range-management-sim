@@ -62,7 +62,7 @@ class BallCollectionSystem:
             worker.components[core.Worker].state = core.WorkerState.MOVING
 
     def _collect_balls(self, world: tcod.ecs.World) -> None:
-        """Workers at collection points clear the ball pile.
+        """Workers at collection points clear the ball pile and refill dispensers.
 
         Args:
             world: The ECS world.
@@ -77,7 +77,30 @@ class BallCollectionSystem:
                 for bay in world.Q.all_of(components=[core.Position, core.BallPile], tags=["ball_collection_target"]):
                     bay_pos = bay.components[core.Position]
                     if bay_pos.x == pos.x and bay_pos.y == pos.y:
-                        bay.components[core.BallPile].count = 0
+                        pile = bay.components[core.BallPile]
+
+                        # Find nearest dispenser needing refill
+                        nearest_dispenser = None
+                        nearest_dist = 999
+                        for disp in world.Q.all_of(components=[core.Position, core.Placeable]):
+                            d_placeable = disp.components[core.Placeable]
+                            if d_placeable.placeable_type != core.PlaceableType.BALL_DISPENSER:
+                                continue
+                            if d_placeable.ball_count >= d_placeable.max_balls:
+                                continue
+                            d_pos = disp.components[core.Position]
+                            dist = max(abs(d_pos.x - pos.x), abs(d_pos.y - pos.y))
+                            if dist < nearest_dist:
+                                nearest_dist = dist
+                                nearest_dispenser = disp
+
+                        if nearest_dispenser:
+                            d_placeable = nearest_dispenser.components[core.Placeable]
+                            refill_amount = min(constants.DISPENSER_REFILL_AMOUNT, d_placeable.max_balls - d_placeable.ball_count)
+                            d_placeable.ball_count += refill_amount
+                            d_placeable.operational = True
+
+                        pile.count = 0
                         bay.tags.discard("ball_collection_target")
                         break
 

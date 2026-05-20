@@ -44,10 +44,18 @@ class FatigueSystem:
 
             elif worker.state == core.WorkerState.IDLE:
                 if on_breakroom and fatigue.level > 0:
-                    recovery_rate = constants.FATIGUE_RECOVERY_RATE + constants.BREAKROOM_FATIGUE_RECOVERY_BONUS
+                    # Check for adjacent bench bonus
+                    bench_bonus = 0
+                    for bench in world.Q.all_of(components=[core.Position, core.Placeable]):
+                        if bench.components[core.Placeable].placeable_type == core.PlaceableType.BENCH:
+                            b_pos = bench.components[core.Position]
+                            if max(abs(b_pos.x - pos.x), abs(b_pos.y - pos.y)) <= 1 and bench.components[core.Placeable].operational:
+                                bench_bonus = constants.BENCH_FATIGUE_BONUS
+                                break
+
+                    recovery_rate = constants.FATIGUE_RECOVERY_RATE + constants.BREAKROOM_FATIGUE_RECOVERY_BONUS + bench_bonus
                     fatigue.level = max(0, fatigue.level - recovery_rate)
                     if fatigue.level == 0:
-                        # Clean up stale breakroom navigation task
                         if core.Task in entity.components:
                             task = entity.components[core.Task]
                             if task.target_x == pos.x and task.target_y == pos.y:
@@ -56,17 +64,24 @@ class FatigueSystem:
 
             elif worker.state == core.WorkerState.NEEDS_REST:
                 if on_breakroom:
-                    recovery_rate = constants.FATIGUE_RECOVERY_RATE + constants.BREAKROOM_FATIGUE_RECOVERY_BONUS
+                    # Check for adjacent bench bonus
+                    bench_bonus = 0
+                    for bench in world.Q.all_of(components=[core.Position, core.Placeable]):
+                        if bench.components[core.Placeable].placeable_type == core.PlaceableType.BENCH:
+                            b_pos = bench.components[core.Position]
+                            if max(abs(b_pos.x - pos.x), abs(b_pos.y - pos.y)) <= 1 and bench.components[core.Placeable].operational:
+                                bench_bonus = constants.BENCH_FATIGUE_BONUS
+                                break
+
+                    recovery_rate = constants.FATIGUE_RECOVERY_RATE + constants.BREAKROOM_FATIGUE_RECOVERY_BONUS + bench_bonus
                     fatigue.level = max(0, fatigue.level - recovery_rate)
                     if fatigue.level == 0:
-                        # Clean up stale breakroom navigation task
                         if core.Task in entity.components:
                             task = entity.components[core.Task]
                             if task.target_x == pos.x and task.target_y == pos.y:
                                 del entity.components[core.Task]
                         worker.state = core.WorkerState.IDLE
                 elif core.Task not in entity.components:
-                    # Assign task to nearest breakroom
                     if breakroom_positions:
                         nearest = min(
                             breakroom_positions,

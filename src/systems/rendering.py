@@ -306,20 +306,32 @@ class UIRenderingSystem:
                 if core.Fatigue in entity.components:
                     fatigue = entity.components[core.Fatigue]
                     root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+2, string=f"Fatigue: {int(fatigue.level)}/{constants.FATIGUE_MAX}", fg=(200, 200, 200))
+                if core.WorkerSkill in entity.components:
+                    skill = entity.components[core.WorkerSkill]
+                    xp_progress = int((skill.experience / constants.XP_PER_LEVEL) * 100) if constants.XP_PER_LEVEL > 0 else 0
+                    root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+3, string=f"Skill: Lv.{skill.level} ({xp_progress}%)", fg=(0, 255, 100))
                 y_offset += 4
             if core.Golfer in entity.components:
-                state = entity.components[core.Golfer].state.name
+                g = entity.components[core.Golfer]
+                state = g.state.name
                 root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset, string=f"Type: Golfer", fg=(255, 255, 255))
                 root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+1, string=f"State: {state}", fg=(200, 200, 200))
+                # Skill display
+                skill_color = {
+                    core.GolferSkill.BEGINNER: (200, 200, 200),
+                    core.GolferSkill.INTERMEDIATE: (255, 255, 0),
+                    core.GolferSkill.PRO: (255, 215, 0),
+                }.get(g.skill, (200, 200, 200))
+                root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+2, string=f"Skill: {g.skill.name}", fg=skill_color)
                 if core.Fatigue in entity.components:
                     fatigue = entity.components[core.Fatigue]
-                    root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+2, string=f"Fatigue: {int(fatigue.level)}/{constants.FATIGUE_MAX}", fg=(200, 200, 200))
+                    root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset+3, string=f"Fatigue: {int(fatigue.level)}/{constants.FATIGUE_MAX}", fg=(200, 200, 200))
                 if core.GolferNeeds in entity.components:
                     needs = entity.components[core.GolferNeeds]
                     y_offset += 1
                     root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset, string=f"Thirst: {int(needs.thirst)}%", fg=(100, 150, 255))
                     y_offset += 1
-                y_offset += 4
+                y_offset += 5
 
             if core.BuildingSite in entity.components:
                 site = entity.components[core.BuildingSite]
@@ -343,6 +355,15 @@ class UIRenderingSystem:
                 max_cap = pile.max_capacity if pile.max_capacity > 0 else constants.BALL_PILE_MAX
                 root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset, string=f"Balls: {pile.count}/{max_cap}", fg=(200, 200, 100))
                 y_offset += 1
+
+            if core.Placeable in entity.components:
+                placeable = entity.components[core.Placeable]
+                if placeable.placeable_type == core.PlaceableType.BALL_DISPENSER:
+                    root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset, string=f"Dispenser: {placeable.ball_count}/{placeable.max_balls}", fg=(0, 200, 200))
+                    y_offset += 1
+                elif placeable.placeable_type == core.PlaceableType.BALL_WASHER:
+                    root_console.print(x=constants.VIEWPORT_WIDTH + 1, y=y_offset, string=f"Washer: {int(placeable.condition)}%", fg=(150, 150, 255))
+                    y_offset += 1
 
             # Display active tags
             if entity.tags:

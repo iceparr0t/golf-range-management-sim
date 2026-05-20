@@ -79,11 +79,28 @@ class GolferSpawnSystem:
         golfer = world.new_entity()
         # Spawn at left edge (x=0) at a random y
         y = random.randint(5, 45)
+
+        # Determine golfer skill with weighted distribution
+        roll = random.random()
+        if roll < 0.50:
+            skill = core.GolferSkill.BEGINNER
+        elif roll < 0.85:
+            skill = core.GolferSkill.INTERMEDIATE
+        else:
+            skill = core.GolferSkill.PRO
+
+        # Color map based on skill level
+        color_map = {
+            core.GolferSkill.BEGINNER: (255, 255, 255),
+            core.GolferSkill.INTERMEDIATE: (255, 255, 0),
+            core.GolferSkill.PRO: (255, 215, 0),
+        }
+
         golfer.components[core.Position] = core.Position(x=0, y=y)
         golfer.components[core.Renderable] = core.Renderable(
-            char="G", color=(255, 255, 255), z_index=15
+            char="G", color=color_map[skill], z_index=15
         )
-        golfer.components[core.Golfer] = core.Golfer(state=core.GolferState.ENTERING)
+        golfer.components[core.Golfer] = core.Golfer(state=core.GolferState.ENTERING, skill=skill)
         golfer.components[core.GolferNeeds] = core.GolferNeeds(thirst=random.randint(0, 100))
         golfer.tags.add("golfer")
 
@@ -232,10 +249,27 @@ class GolferAISystem:
             if core.Turf not in bay.components:
                 return 100 # Default neutral
             turf = bay.components[core.Turf]
+
+            # Base score from turf health/wear
             if turf.turf_type == core.TurfType.GRASS:
-                return turf.health
-            else: # MAT
-                return 100 - turf.wear
+                base = turf.health
+            else:
+                base = 100 - turf.wear
+
+            # Skill-based preference bonus
+            golfer_skill = entity.components[core.Golfer].skill
+
+            if golfer_skill == core.GolferSkill.BEGINNER:
+                if turf.turf_type == core.TurfType.MAT:
+                    base += 100  # Strong preference for MAT
+            elif golfer_skill == core.GolferSkill.PRO:
+                # Check zone type for driving range
+                zone_type = bay.components.get(core.Zone, None)
+                is_dr = zone_type and zone_type.zone_type == core.ZoneType.DRIVING_RANGE
+                if is_dr or (turf.turf_type == core.TurfType.GRASS):
+                    base += 200  # Strong preference for range/grass
+
+            return base
 
         usable_bays.sort(key=score_bay, reverse=True)
         target = usable_bays[0]
@@ -348,6 +382,18 @@ class EconomySystem:
                 else:
                     amount = treasury.premium_price
                 treasury.balance += amount
+
+                # Pro tipping - PRO golfers leave a tip
+                if core.Golfer in entity.components:
+                    golfer_comp = entity.components[core.Golfer]
+                    if golfer_comp.skill == core.GolferSkill.PRO:
+                        tip = random.randint(constants.PRO_TIP_MIN, constants.PRO_TIP_MAX)
+                        treasury.balance += tip
+                        if core.MessageLog in manager.components:
+                            manager.components[core.MessageLog].messages.append(
+                                f"Pro golfer tipped ${tip}!"
+                            )
+
                 entity.tags.add("paid")
                 entity.components[core.Golfer].state = core.GolferState.PAYING
                 
@@ -394,6 +440,16 @@ class SessionSystem:
                         bay = entity.relation_tag[core.UsageTimer]
                         if core.Zone in bay.components and bay.components[core.Zone].zone_type == core.ZoneType.DRIVING_RANGE:
                             duration = constants.DRIVING_RANGE_DURATION
+
+                    # Adjust duration based on golfer skill
+                    skill_mult = 1.0
+                    golfer_skill = entity.components[core.Golfer].skill
+                    if golfer_skill == core.GolferSkill.BEGINNER:
+                        skill_mult = 0.7
+                    elif golfer_skill == core.GolferSkill.PRO:
+                        skill_mult = 1.3
+                    duration = int(duration * skill_mult)
+
                     entity.components[core.UsageTimer] = core.UsageTimer(remaining=duration)
                 
                 timer = entity.components[core.UsageTimer]

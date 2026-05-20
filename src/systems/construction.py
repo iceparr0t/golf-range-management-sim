@@ -40,7 +40,7 @@ class ConstructionSystem:
                         if c_pos.x == pos.x and c_pos.y == pos.y + 1:
                             counter.tags.add("staffed")
                             break
-
+        
         # 2. Check each building site
         for site in world.Q.all_of(components=[core.Position, core.BuildingSite]):
             if site.components[core.BuildingSite].is_complete:
@@ -60,14 +60,19 @@ class ConstructionSystem:
                     # Valid worker at site
                     worker.components[core.Worker].state = core.WorkerState.BUSY
                     site_comp.progress += 1
+                    # Apply skill bonus
+                    if core.WorkerSkill in worker.components:
+                        skill_level = worker.components[core.WorkerSkill].level
+                        bonus = (skill_level - 1) * constants.CONSTRUCTION_BONUS_PER_LEVEL
+                        site_comp.progress += bonus
                     
                     if site_comp.is_complete:
                         # Site just finished
                         del worker.components[core.Task]
                         worker.components[core.Worker].state = core.WorkerState.IDLE
-                        self._finalize_task(world, site)
+                        self._finalize_task(world, site, worker)
 
-    def _finalize_task(self, world: tcod.ecs.World, task_entity: tcod.ecs.Entity) -> None:
+    def _finalize_task(self, world: tcod.ecs.World, task_entity: tcod.ecs.Entity, worker: tcod.ecs.Entity = None) -> None:
         """Apply side-effects of a completed task.
 
         Args:
@@ -106,7 +111,34 @@ class ConstructionSystem:
                     turf.wear = 0
                 
                 # Maintenance tasks are destroyed upon completion
-                if any(tag in task_entity.tags for tag in ["task_seeding", "task_watering", "task_mowing", "task_mat_replacement"]):
+                if any(tag in task_entity.tags for tag in ["task_seeding", "task_watering", "task_mowing", "task_mat_replacement", "task_repair_washer"]):
                     task_entity.tags.add("destroyed")
                 
                 break
+
+        # 4. Washer repair completion
+        if "task_repair_washer" in task_entity.tags:
+            for washer in world.Q.all_of(components=[core.Position, core.Placeable]):
+                w_pos = washer.components[core.Position]
+                if w_pos.x == pos.x and w_pos.y == pos.y:
+                    w = washer.components[core.Placeable]
+                    if w.placeable_type == core.PlaceableType.BALL_WASHER:
+                        w.condition = 100.0
+                        w.operational = True
+                    break
+            task_entity.tags.add("destroyed")
+        
+        # Award XP to worker upon task completion
+        if worker and core.WorkerSkill in worker.components:
+            skill = worker.components[core.WorkerSkill]
+            skill.experience += constants.XP_PER_TASK
+            # Check for level-up
+            while skill.experience >= constants.XP_PER_LEVEL and skill.level < constants.SKILL_MAX_LEVEL:
+                skill.experience -= constants.XP_PER_LEVEL
+                skill.level += 1
+                # Log level-up message
+                manager = list(world.Q.all_of(tags=["manager"]))[0]
+                if core.MessageLog in manager.components:
+                    manager.components[core.MessageLog].messages.append(
+                        f"Worker reached skill level {skill.level}!"
+                    )

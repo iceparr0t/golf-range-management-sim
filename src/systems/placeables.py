@@ -9,14 +9,60 @@ class PlaceableSystem:
     """System responsible for tracking and evaluating placeable objects."""
 
     def update(self, world: tcod.ecs.World) -> None:
-        """Process placeable objects (rendering handled by RenderingSystem).
+        """Process active placeable logic each tick.
 
-        Args:
-            world: The ECS world.
+        - Dispensers: deplete balls as golfers hit nearby
+        - Washers: degrade condition over time
+        - Benches: static (bonus handled by fatigue system)
         """
-        # Deferred: Active placeable logic (e.g., dispenser refill timing, washer condition decay) was deferred to a future phase.
-        # Currently relies on RenderingSystem for display and PlaceableSystem.get_satisfaction_bonus for satisfaction calculation.
-        pass
+        self._process_dispensers(world)
+        self._process_washers(world)
+
+    def _process_dispensers(self, world: tcod.ecs.World) -> None:
+        """Deplete balls from dispensers near active hitting bays."""
+        dispensers = list(world.Q.all_of(components=[core.Position, core.Placeable]))
+        dispensers = [d for d in dispensers if d.components[core.Placeable].placeable_type == core.PlaceableType.BALL_DISPENSER]
+
+        for golfer in world.Q.all_of(components=[core.Golfer, core.UsageTimer]).none_of(tags=["destroyed"]):
+            if golfer.components[core.Golfer].state != core.GolferState.HITTING:
+                continue
+            if core.Task in golfer.components:
+                continue
+
+            if core.UsageTimer in golfer.relation_tag:
+                bay = golfer.relation_tag[core.UsageTimer]
+                bay_pos = bay.components[core.Position]
+
+                for dispenser in dispensers:
+                    d_pos = dispenser.components[core.Position]
+                    placeable = dispenser.components[core.Placeable]
+
+                    if max(abs(d_pos.x - bay_pos.x), abs(d_pos.y - bay_pos.y)) <= 2:
+                        if placeable.ball_count > 0:
+                            placeable.ball_count -= 1
+                        placeable.operational = placeable.ball_count > 0
+
+    def _process_washers(self, world: tcod.ecs.World) -> None:
+        """Degrade washer condition near active bays."""
+        washers = list(world.Q.all_of(components=[core.Position, core.Placeable]))
+        washers = [w for w in washers if w.components[core.Placeable].placeable_type == core.PlaceableType.BALL_WASHER]
+
+        for golfer in world.Q.all_of(components=[core.Golfer, core.UsageTimer]).none_of(tags=["destroyed"]):
+            if golfer.components[core.Golfer].state != core.GolferState.HITTING:
+                continue
+
+            if core.UsageTimer in golfer.relation_tag:
+                bay = golfer.relation_tag[core.UsageTimer]
+                bay_pos = bay.components[core.Position]
+
+                for washer in washers:
+                    w_pos = washer.components[core.Position]
+                    placeable = washer.components[core.Placeable]
+
+                    if max(abs(w_pos.x - bay_pos.x), abs(w_pos.y - bay_pos.y)) <= 2:
+                        placeable.condition = max(0, placeable.condition - constants.WASHER_DEGRADE_RATE)
+                        if placeable.condition < constants.WASHER_REPAIR_THRESHOLD:
+                            placeable.operational = False
 
     @staticmethod
     def get_satisfaction_bonus(world: tcod.ecs.World, zone_entity: tcod.ecs.Entity) -> float:

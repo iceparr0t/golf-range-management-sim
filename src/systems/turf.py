@@ -33,7 +33,7 @@ class TurfSystem:
             pos = task_entity.components[core.Position]
             # Identify task type by tag
             task_type = None
-            for tag in ["task_seeding", "task_watering", "task_mowing", "task_mat_replacement"]:
+            for tag in ["task_seeding", "task_watering", "task_mowing", "task_mat_replacement", "task_repair_washer"]:
                 if tag in task_entity.tags:
                     task_type = tag
                     break
@@ -59,6 +59,14 @@ class TurfSystem:
             elif turf.turf_type == core.TurfType.MAT:
                 if turf.wear >= constants.MAX_TURF_CONDITION:
                     self._spawn_task(world, pos, "task_mat_replacement", constants.EFFORT_MAT_REPLACEMENT)
+
+        # Washer repair tasks
+        for entity in world.Q.all_of(components=[core.Position, core.Placeable]):
+            placeable = entity.components[core.Placeable]
+            if placeable.placeable_type == core.PlaceableType.BALL_WASHER and placeable.condition < constants.WASHER_REPAIR_THRESHOLD:
+                pos = entity.components[core.Position]
+                if (pos.x, pos.y) not in active_tasks:
+                    self._spawn_task(world, pos, "task_repair_washer", constants.WASHER_REPAIR_EFFORT)
 
     def _spawn_task(self, world: tcod.ecs.World, pos: core.Position, tag: str, effort: int) -> None:
         """Helper to create a maintenance task entity.

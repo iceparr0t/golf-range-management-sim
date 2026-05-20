@@ -97,6 +97,40 @@ class TestBallCollection(unittest.TestCase):
         self.assertEqual(worker.components[core.Task].target_x, 20)
         self.assertEqual(worker.components[core.Task].target_y, 20)
 
+    def test_worker_refills_dispenser(self):
+        """Verify that a worker refills a nearby dispenser when collecting balls."""
+        world = tcod.ecs.World()
+        manager = world.new_entity()
+        manager.tags.add("manager")
+        manager.components[core.Treasury] = core.Treasury(balance=1000)
+
+        bay = world.new_entity()
+        bay.components[core.Position] = core.Position(x=20, y=20)
+        bay.components[core.Zone] = core.Zone(zone_type=core.ZoneType.HITTING_BAY)
+        bay.components[core.BallPile] = core.BallPile(count=20)
+        bay.tags.add("ball_collection_target")
+
+        dispenser = world.new_entity()
+        dispenser.components[core.Position] = core.Position(x=20, y=22)
+        dispenser.components[core.Placeable] = core.Placeable(
+            placeable_type=core.PlaceableType.BALL_DISPENSER,
+            ball_count=0,
+            max_balls=50
+        )
+
+        worker = world.new_entity()
+        worker.components[core.Position] = core.Position(x=20, y=20)
+        worker.components[core.Worker] = core.Worker(state=core.WorkerState.MOVING)
+        worker.components[core.Fatigue] = core.Fatigue(level=0)
+        worker.components[core.Task] = core.Task(target_x=20, target_y=20)
+
+        system = BallCollectionSystem()
+        system.update(world)
+
+        self.assertEqual(bay.components[core.BallPile].count, 0)
+        self.assertGreater(dispenser.components[core.Placeable].ball_count, 0)
+        self.assertTrue(dispenser.components[core.Placeable].operational)
+
 
 if __name__ == '__main__':
     unittest.main()
