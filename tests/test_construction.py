@@ -21,6 +21,7 @@ class TestConstructionSystem(unittest.TestCase):
         worker = world.new_entity()
         worker.components[core.Position] = core.Position(x=5, y=5)
         worker.components[core.Worker] = core.Worker(state=core.WorkerState.IDLE)
+        worker.components[core.Fatigue] = core.Fatigue(level=0)
         worker.components[core.Task] = core.Task(target_x=5, target_y=5)
         
         system = construction.ConstructionSystem()
@@ -54,6 +55,7 @@ class TestConstructionSystem(unittest.TestCase):
         worker = world.new_entity()
         worker.components[core.Position] = core.Position(x=4, y=4)
         worker.components[core.Worker] = core.Worker(state=core.WorkerState.IDLE)
+        worker.components[core.Fatigue] = core.Fatigue(level=0)
         worker.components[core.Task] = core.Task(target_x=5, target_y=5, reach=1)
         
         system = construction.ConstructionSystem()

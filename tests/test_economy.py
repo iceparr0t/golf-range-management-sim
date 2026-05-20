@@ -47,6 +47,7 @@ class TestEconomy(unittest.TestCase):
         worker = world.new_entity()
         worker.components[core.Position] = core.Position(x=10, y=11)
         worker.components[core.Worker] = core.Worker()
+        worker.components[core.Fatigue] = core.Fatigue(level=0)
         # Reach 1 to finish (10,10) from (10,11)
         worker.components[core.Task] = core.Task(target_x=10, target_y=10, reach=1)
         

@@ -65,6 +65,7 @@ class TestUIRenderingSystem(unittest.TestCase):
         worker.components[core.Position] = core.Position(x=5, y=5)
         worker.components[core.Renderable] = core.Renderable(char="W", color=(255,255,255))
         worker.components[core.Worker] = core.Worker(state=core.WorkerState.BUSY)
+        worker.components[core.Fatigue] = core.Fatigue(level=0)
         worker.components[core.Selected] = core.Selected()
 
         root_console = tcod.console.Console(width=80, height=50)

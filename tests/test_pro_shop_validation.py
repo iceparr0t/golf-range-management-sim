@@ -78,6 +78,7 @@ def test_counter_completion_affects_validation():
     worker = world.new_entity()
     worker.components[core.Position] = core.Position(x=10, y=11)
     worker.components[core.Worker] = core.Worker()
+    worker.components[core.Fatigue] = core.Fatigue(level=0)
     # Task needs reach=1 to work from adjacent tile
     worker.components[core.Task] = core.Task(target_x=10, target_y=10, reach=1)
     

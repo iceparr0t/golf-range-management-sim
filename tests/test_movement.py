@@ -15,6 +15,7 @@ class TestMovementSystem(unittest.TestCase):
         worker.components[core.Position] = core.Position(x=0, y=0)
         worker.components[core.Task] = core.Task(target_x=2, target_y=2)
         worker.components[core.Worker] = core.Worker(state=core.WorkerState.MOVING)
+        worker.components[core.Fatigue] = core.Fatigue(level=0)
         
         system = movement.MovementSystem()
         
@@ -47,6 +48,7 @@ class TestMovementSystem(unittest.TestCase):
         # Target is (2,2), but reach is 1. Should stop at (1,1).
         worker.components[core.Task] = core.Task(target_x=2, target_y=2, reach=1)
         worker.components[core.Worker] = core.Worker(state=core.WorkerState.MOVING)
+        worker.components[core.Fatigue] = core.Fatigue(level=0)
         
         system = movement.MovementSystem()
         

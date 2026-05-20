@@ -26,6 +26,7 @@ def test_worker_completes_seeding():
     worker = world.new_entity()
     worker.components[core.Position] = core.Position(x=4, y=5)
     worker.components[core.Worker] = core.Worker(state=core.WorkerState.IDLE)
+    worker.components[core.Fatigue] = core.Fatigue(level=0)
     
     # 4. Assign Task
     assigner.update(world)
@@ -61,6 +62,7 @@ def test_worker_completes_mat_replacement():
     worker = world.new_entity()
     worker.components[core.Position] = core.Position(x=4, y=5)
     worker.components[core.Worker] = core.Worker()
+    worker.components[core.Fatigue] = core.Fatigue(level=0)
     
     assigner.update(world)
     for _ in range(11):

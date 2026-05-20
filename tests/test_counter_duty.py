@@ -24,6 +24,7 @@ def test_worker_assigned_to_counter():
     # 2. Setup Idle Worker
     worker = world.new_entity()
     worker.components[core.Worker] = core.Worker(state=core.WorkerState.IDLE)
+    worker.components[core.Fatigue] = core.Fatigue(level=0)
     worker.components[core.Position] = core.Position(x=5, y=5)
     
     # 3. Assign
@@ -47,6 +48,7 @@ def test_counter_becomes_staffed():
     worker = world.new_entity()
     worker.components[core.Position] = core.Position(x=10, y=9) # behind counter
     worker.components[core.Worker] = core.Worker()
+    worker.components[core.Fatigue] = core.Fatigue(level=0)
     worker.components[core.CounterDuty] = core.CounterDuty()
     worker.components[core.Task] = core.Task(target_x=10, target_y=9, reach=0)
     
@@ -69,6 +71,7 @@ def test_worker_reassigned_from_counter_to_building():
     worker = world.new_entity()
     worker.components[core.Position] = core.Position(x=10, y=9)
     worker.components[core.Worker] = core.Worker()
+    worker.components[core.Fatigue] = core.Fatigue(level=0)
     worker.components[core.CounterDuty] = core.CounterDuty()
     worker.components[core.Task] = core.Task(target_x=10, target_y=9, reach=0)
     

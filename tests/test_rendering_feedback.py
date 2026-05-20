@@ -46,7 +46,7 @@ class TestRenderingFeedback(unittest.TestCase):
         mapping = {
             core.ZoneType.HITTING_BAY: "H",
             core.ZoneType.PRO_SHOP: "S",
-            core.ZoneType.DRIVING_RANGE: "D",
+            core.ZoneType.DRIVING_RANGE: "R",
             core.ZoneType.MAINTENANCE: "M"
         }
         
