@@ -25,8 +25,9 @@ class TaskAssignmentSystem:
 
         # 1b. Truly idle workers (no Task)
         idle_workers = list(
-            world.Q.all_of(components=[core.Worker]).none_of(components=[core.Task])
+            world.Q.all_of(components=[core.Worker, core.Fatigue]).none_of(components=[core.Task])
         )
+        idle_workers = [w for w in idle_workers if w.components[core.Worker].state != core.WorkerState.NEEDS_REST]
         
         # 1b. Workers on CounterDuty (can be pulled away for building)
         duty_workers = list(
