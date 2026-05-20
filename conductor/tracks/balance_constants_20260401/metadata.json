@@ -1,8 +1,0 @@
-{
-  "track_id": "balance_constants_20260401",
-  "type": "refactor",
-  "status": "new",
-  "created_at": "2026-04-01T17:00:00Z",
-  "updated_at": "2026-04-01T17:00:00Z",
-  "description": "Move all hardcoded game balance parameters into src/constants.py for easier management and balancing."
-}
