@@ -28,7 +28,7 @@ class ZoneType(Enum):
     HITTING_BAY = auto()
     PRO_SHOP = auto()
     DRIVING_RANGE = auto()
-    MAINTENANCE = auto()
+    BREAKROOM = auto()
 
 
 @dataclass(frozen=True)
@@ -136,6 +136,13 @@ class SatisfactionTracker:
     total_golfers: int = 0
 
 
+@dataclass
+class SimulationState:
+    """Component for tracking simulation runtime state (pause, speed)."""
+    paused: bool = False
+    speed: float = 1.0
+
+
 class TransactionType(Enum):
     """Enum representing types of Pro Shop transactions."""
     BALLS = auto()
@@ -147,6 +154,7 @@ class BuildMode(Enum):
     HITTING_BAY_MAT = auto()
     HITTING_BAY_GRASS = auto()
     COUNTER = auto()
+    BREAKROOM = auto()
     PLACEABLE = auto()
     DRIVING_RANGE = auto()
 
@@ -233,3 +241,11 @@ def get_rectangle_coords(start: Position, end: Position) -> List[Tuple[int, int]
         for x in range(x1, x2 + 1)
         for y in range(y1, y2 + 1)
     ]
+
+@dataclass
+class GameOver:
+    """Component indicating game over state with final stats."""
+    tick: int = 0
+    golfers_served: int = 0
+    final_balance: int = 0
+    avg_satisfaction: float = 0.0
